@@ -337,7 +337,7 @@ class App:
         self.start(lambda rep, paths: document.document(rep, paths, chosen[0], chosen[1]), kind="document")
 
     def ask_flash(self) -> None:
-        from . import flash
+        from . import flash, ota
         if self.worker and self.worker.is_alive():
             return
         found = flash.targets(self.paths)
@@ -349,20 +349,28 @@ class App:
         dlg.title("Firmware aufspielen")
         dlg.transient(self.root)
         dlg.grab_set()
-        ttk.Label(dlg, padding=(10, 10, 10, 4), justify="left", wraplength=460,
-                  text="Gerät per USB anstecken (Datenkabel) und das passende Target wählen. "
-                       "Beim ESP32-P4 prüft der Installer vorher die Chip-Revision "
-                       "(_V3 = Revision v3). Die bisherige Firmware wird überschrieben.").pack(anchor="w")
+        mode = tk.StringVar(value="usb")
+        top = ttk.Frame(dlg, padding=(10, 10, 10, 0))
+        top.pack(fill="x")
+        ttk.Radiobutton(top, text="USB-Kabel (erstes Aufspielen, ganze Firmware)", value="usb",
+                        variable=mode).pack(anchor="w")
+        ttk.Radiobutton(top, text="Netzwerk (Update eines laufenden Geräts, OTA)", value="net",
+                        variable=mode).pack(anchor="w")
+        ttk.Label(dlg, padding=(10, 6, 10, 4), justify="left", wraplength=480,
+                  text="Passendes Target wählen. Der Installer prüft vorher Chip, beim ESP32-P4 die "
+                       "Revision (_V3 = Revision v3) und übers Netz auch das Board, sofern das Gerät "
+                       "es meldet.").pack(anchor="w")
         box = tk.Listbox(dlg, height=min(len(found), 14), width=40, exportselection=False)
         for t in found:
             box.insert("end", t)
         box.pack(fill="both", expand=True, padx=10)
         box.selection_set(0)
-        row1 = ttk.Frame(dlg, padding=(10, 8, 10, 0))
-        row1.pack(fill="x")
-        ttk.Label(row1, text="Schnittstelle:").pack(side="left")
+
+        usb_row = ttk.Frame(dlg, padding=(10, 8, 10, 0))
+        usb_row.pack(fill="x")
+        ttk.Label(usb_row, text="Schnittstelle:", width=16).pack(side="left")
         port_var = tk.StringVar()
-        combo = ttk.Combobox(row1, textvariable=port_var, state="readonly", width=34)
+        combo = ttk.Combobox(usb_row, textvariable=port_var, state="readonly", width=34)
         combo.pack(side="left", padx=6)
         labels: dict[str, str] = {}
 
@@ -375,19 +383,56 @@ class App:
             usb = [p for p in ps if p.kind] or ps
             combo.set(usb[0].label() if usb else "kein Gerät gefunden")
 
-        ttk.Button(row1, text="Neu suchen", command=refresh).pack(side="left")
+        ttk.Button(usb_row, text="Neu suchen", command=refresh).pack(side="left")
         refresh()
-        chosen: list[tuple[str, str]] = []
+
+        net_row = ttk.Frame(dlg, padding=(10, 6, 10, 0))
+        net_row.pack(fill="x")
+        ttk.Label(net_row, text="Gerät (Adresse):", width=16).pack(side="left")
+        host_var = tk.StringVar(value=ota.DEFAULT_HOST)
+        ttk.Entry(net_row, textvariable=host_var, width=36).pack(side="left", padx=6)
+        net_info = tk.StringVar(value="")
+
+        def ask_device() -> None:
+            mode.set("net")
+            dlg.configure(cursor="watch")
+            dlg.update()
+            try:
+                _ip, info = ota.probe(host_var.get())
+            except flash.FlashError as e:
+                net_info.set(str(e))
+                return
+            finally:
+                dlg.configure(cursor="")
+            chip = info.get("chip") if isinstance(info.get("chip"), dict) else {}
+            b = ota.board(info)
+            net_info.set(f"{chip.get('model', '?')} Rev. {chip.get('revision', '?')}, "
+                         f"Firmware {ota.running_version(info)}, Board: {b or 'nicht gemeldet'}")
+            same_chip = [t for t in found if flash.chip_for(t) == chip.get("target")]
+            pick = b if b in found else (same_chip[0] if len(same_chip) == 1 else None)
+            if pick:   # Board gemeldet bzw. nur ein Target passt zum Chip: vorwählen
+                box.selection_clear(0, "end")
+                box.selection_set(found.index(pick))
+                box.see(found.index(pick))
+
+        ttk.Button(net_row, text="Gerät abfragen", command=ask_device).pack(side="left")
+        ttk.Label(dlg, textvariable=net_info, padding=(10, 2, 10, 0), wraplength=480,
+                  foreground="#0d47a1").pack(anchor="w")
+        chosen: list[tuple[str, str, str]] = []
 
         def ok(_event=None) -> None:
             sel = box.curselection()
-            port = labels.get(port_var.get())
-            if not port:
-                messagebox.showwarning("Firmware aufspielen", "Kein Gerät gefunden – USB-Kabel "
-                                       "anstecken und „Neu suchen“ klicken.", parent=dlg)
+            if not sel:
                 return
-            if sel:
-                chosen.append((found[sel[0]], port))
+            if mode.get() == "usb":
+                port = labels.get(port_var.get())
+                if not port:
+                    messagebox.showwarning("Firmware aufspielen", "Kein Gerät gefunden – USB-Kabel "
+                                           "anstecken und „Neu suchen“ klicken.", parent=dlg)
+                    return
+                chosen.append(("usb", found[sel[0]], port))
+            else:
+                chosen.append(("net", found[sel[0]], host_var.get().strip() or ota.DEFAULT_HOST))
             dlg.destroy()
 
         box.bind("<Double-Button-1>", ok)
@@ -398,11 +443,15 @@ class App:
         self.root.wait_window(dlg)
         if not chosen:
             return
-        target, port = chosen[0]
-        self.start(lambda rep, paths: flash.flash(rep, paths, target, port),
-                   done_text=f"Firmware ({target}) ist aufgespielt, das Gerät startet neu.\n\n"
-                             "Weitere Updates gehen auch übers Netz (OTA) mit "
-                             f"Application_{target}.bin über die Weboberfläche des Geräts.")
+        how, target, where = chosen[0]
+        if how == "usb":
+            self.start(lambda rep, paths: flash.flash(rep, paths, target, where),
+                       done_text=f"Firmware ({target}) ist aufgespielt, das Gerät startet neu.\n\n"
+                                 "Weitere Updates gehen auch übers Netz: „Firmware aufspielen“ → "
+                                 "Netzwerk.")
+        else:
+            self.start(lambda rep, paths: ota.ota(rep, paths, target, where),
+                       done_text=f"Firmware ({target}) läuft auf {where}.")
 
     def start(self, fn, done_text: str = "", kind: str = "") -> None:
         """kind kommt mit der Fertig-Meldung zurück – Neustart/Schließen gilt nur für genau diesen Lauf."""

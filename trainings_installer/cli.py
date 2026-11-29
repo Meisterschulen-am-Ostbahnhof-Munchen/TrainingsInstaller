@@ -31,6 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--flash", nargs="?", const="", metavar="TARGET",
                    help="Firmware per USB aufspielen (ohne TARGET: Targets und Ports auflisten)")
     p.add_argument("--port", metavar="COMx", help="mit --flash: serielle Schnittstelle (sonst automatisch)")
+    g.add_argument("--ota", nargs="?", const="", metavar="TARGET",
+                   help="Firmware übers Netz aufspielen (ohne TARGET: Board vom Gerät, falls gemeldet)")
+    p.add_argument("--host", metavar="ADRESSE", help="mit --ota: Gerät (Vorgabe logibus.local)")
     g.add_argument("--cleanup", action="store_true", help="alte Downloads und Logs älter als 90 Tage löschen (Sicherungen bleiben)")
     g.add_argument("--uninstall", action="store_true", help=r"alles entfernen; C:\ms\sl\prj nur, wenn dort keine Schülerarbeit liegt")
     g.add_argument("--self-update", action="store_true", help="Installer auf die neueste Version aktualisieren (GitHub-Release, SHA256 geprüft)")
@@ -50,6 +53,9 @@ def main(argv: list[str]) -> int:
         return 2
     if args.port and args.flash is None:
         print("--port gibt es nur zusammen mit --flash.")
+        return 2
+    if args.host and args.ota is None:
+        print("--host gibt es nur zusammen mit --ota.")
         return 2
     if args.gui:
         from . import gui
@@ -102,6 +108,24 @@ def main(argv: list[str]) -> int:
             print("Schnittstellen: " + (", ".join(p.label() for p in flash.ports()) or "keine"))
             return 2
         ok = flash.flash(rep, paths, args.flash, args.port)
+    elif args.ota is not None:
+        from . import flash, ota
+        host = args.host or ota.DEFAULT_HOST
+        target = args.ota
+        if not target:
+            try:
+                _ip, info = ota.probe(host)
+            except flash.FlashError as e:
+                print(f"FEHLER: {e}")
+                return 1
+            target = ota.board(info) or ""
+            if not target:
+                print(f"{host} meldet sein Board nicht (Firmware {ota.running_version(info)}) – "
+                      "Target angeben, z. B.: install.cmd --ota ESP32S31_Trainer20 --host " + host)
+                for t in flash.targets(paths):
+                    print(f"  {t}")
+                return 2
+        ok = ota.ota(rep, paths, target, host)
     elif args.cleanup:
         from . import cleanup
         ok = cleanup.cleanup(rep, paths)

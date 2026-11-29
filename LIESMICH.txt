@@ -42,6 +42,8 @@ klicken, das passende Target wählen (z. B. ESP32P4_NodeISO20_V3) und
 „Aufspielen“. Beim ersten Mal lädt der Installer dafür esptool (rund 65 MB).
 Klappt die Verbindung nicht: BOOT-Taste gedrückt halten, kurz RESET drücken,
 BOOT loslassen, nochmal versuchen.
+Läuft das Gerät schon und ist im Netz: im selben Fenster „Netzwerk“ wählen,
+„Gerät abfragen“ (Vorgabe logibus.local) und „Aufspielen“ – ohne Kabel.
 
 Fragt Windows beim Doppelklick nach („Der Computer wurde durch Windows geschützt“):
 ZIP vor dem Entpacken mit Rechtsklick → Eigenschaften → „Zulassen“ anhaken.

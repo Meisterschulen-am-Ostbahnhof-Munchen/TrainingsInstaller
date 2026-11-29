@@ -913,8 +913,30 @@ GUI-Knopf **„Firmware aufspielen“** bzw. `--flash <Target> [--port COMx]`
   Windows-eigene `usbser`; CP210x braucht den Silabs-Treiber, den Windows Update beim
   Anstecken normalerweise selbst holt. Ob das auf den Schul-PCs ohne Admin klappt, auf einem
   Schul-PC prüfen.
-- Danach gehen Updates auch übers Netz (OTA, `Application_<Target>.bin`) über die
-  Weboberfläche des Knotens; das macht der Installer nicht.
+- **Übers Netz (OTA, `ota.py`)**, im selben Dialog („Netzwerk“) bzw.
+  `--ota [<Target>] [--host <Adresse>]`: für Updates eines laufenden Geräts, mit
+  `Application_<Target>.bin` (nicht merged-flash). Nur Geräte im internen Netz
+  (private/link-local Adressen, `*.local`), Vorgabe `logibus.local`. Ablauf wie der Knopf
+  „Update“ der Weboberfläche (Firmware-Komponente `file_server`, Auskunft ELFMASTER):
+  1. `GET /deviceinfo/`: Chip, Revision, laufende Version, ab Firmware mit `app.board` das
+     Board (Name = Teil hinter `Application_` im Dateinamen; `"default"` = Entwicklungsbuild).
+  2. **Vor** dem Hochladen prüfen – `POST /update/` prüft den Chip selbst nicht, ein falsches
+     Board mit gleichem Chip lehnt niemand ab: `chip.target` passt zum Target, `app.board` =
+     Target (falls gemeldet; sonst Hinweis „nur Chip geprüft“), ESP32-P4-Revision (`_V3`).
+     Läuft die Version schon: nichts zu tun.
+  3. Meldet das Gerät `"ota": {"stream": true, "max_size": …}`: `POST /ota/?board=<Target>`
+     schreibt das Image beim Empfang direkt in die freie OTA-Partition (LOGIBUS Commit
+     dffb6de2). Die Firmware prüft vorher Länge (411), Größe (413), Image/Chip (400) und das
+     Board aus `?board` (409 – im Image steht kein Board-Name); Fehler → `esp_ota_abort`, die
+     alte Firmware läuft weiter. Der Installer prüft `max_size` schon vorher. Sonst `GET /space/?json` (Platz in `/data`),
+     `POST /upload/<Datei>` (Erfolg = 303), `POST /update/<Datei>`.
+  4. Warten, bis `/deviceinfo/` mit der anderen OTA-Partition antwortet (max. 120 s), neue
+     Version prüfen, `POST /delete/<Datei>`.
+- **Getestet** 2026-11-29 am Trainer20 (b-241, `logibus.local`): Abfrage und Vorwahl gehen,
+  der Weg über `/data` scheitert aber am Platz – `/data` 8 MB, 6,2 MB belegt (ELFs, `fs`),
+  1,9 MB frei, Image b-266 3,1 MB. Deshalb bei ELFMASTER beantragt: `POST /ota/` ohne
+  Zwischenablage (+ `ota.stream` in `/deviceinfo/`) und `app.board` (Commit 651f1da0,
+  noch nicht gebaut). Bis dahin: USB.
 
 ## 3. Architektur (Vorschlag)
 
