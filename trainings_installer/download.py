@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import hashlib
 import os
+import ssl
 import urllib.request
+from urllib.parse import urlparse
 from pathlib import Path
 from typing import Callable
 
@@ -49,6 +51,11 @@ def fetch(url: str, dest: Path, sha256: str,
                     progress(done, total)
     except OSError as e:
         tmp.unlink(missing_ok=True)
+        if isinstance(getattr(e, "reason", e), ssl.SSLCertVerificationError):
+            raise DownloadError(
+                f"Download fehlgeschlagen: Dem Zertifikat von {urlparse(url).hostname} vertraut "
+                "dieser Rechner nicht (Netz mit HTTPS-Prüfung?) – bitte die Logdatei an die "
+                f"Lehrkraft geben ({url}: {e})") from e
         raise DownloadError(f"Download fehlgeschlagen: {url}: {e}") from e
     if h.hexdigest() != sha256:
         tmp.unlink(missing_ok=True)
