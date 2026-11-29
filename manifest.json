@@ -30,6 +30,21 @@
     "sha256": "13c16149be70fe69002f951bb2ec14ce2af7ad1c14a65505b96c6a19f4915c42",
     "target": "firmware"
   },
+  "task_cards": {
+    "version": "v0.4.2",
+    "target": "karten",
+    "shortcut": "4diac Aufgabenkarten",
+    "files": [
+      {
+        "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/training1_cards/releases/download/v0.4.2/test_AX_all_exercises_multi.pdf",
+        "sha256": "7b306231009912daef73f397598f0049613b96fa26b897f91f008807e30349c4"
+      },
+      {
+        "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/training1_cards/releases/download/v0.4.2/test_B_all_exercises_multi.pdf",
+        "sha256": "45120f1221b1ed901c2df7c59900c69c0c9ff3024187c3c91efeea9e8004c3a6"
+      }
+    ]
+  },
   "repos": {
     "4diac_training1": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_training1.git",

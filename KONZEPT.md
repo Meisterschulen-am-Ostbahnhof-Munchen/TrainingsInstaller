@@ -787,6 +787,25 @@ Firmware (oder umgekehrt).
   `/data` einmal formatieren (Button im File-Server). Das macht der **Trainer**;
   `esptool` installiert der Installer nicht (siehe 6).
 
+### 2.8 Aufgabenkarten (entschieden 2026-11-29)
+
+Zu Training 1 gibt es gedruckte Aufgabenkarten aus
+[training1_cards](https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/training1_cards).
+Davon kommt **nur das Release**, kein Klon: die beiden Sammelbögen
+`test_AX_all_exercises_multi.pdf` und `test_B_all_exercises_multi.pdf` (6 Karten je A4-Seite,
+mit Rückseiten für Duplexdruck, zusammen ca. 5 MB). Die ZIPs mit allen Varianten je Übung
+(ca. 470 MB) bleiben auf GitHub.
+
+- Manifest-Abschnitt `task_cards`: Release-Tag (`version`), Zielordner (`target`, `karten`),
+  Verknüpfung und je Datei URL + SHA256 (aus dem `digest` des Release-Assets).
+- Ablage in `C:\ms\sl\karten`, Verknüpfung „4diac Aufgabenkarten“ auf den Ordner.
+- Wie überall: laden nach `.tmp`, SHA256 prüfen, dann umbenennen; passt die Datei schon,
+  wird nichts geladen. Welche Dateien vom Installer stammen, steht in `karten\.ms-sl-files` –
+  nur diese werden bei einer neuen Kartenversion ersetzt bzw. gelöscht.
+- Die Karten hängen nicht an der Firmware und nicht am training1-Tag; eine neue
+  Kartenversion braucht nur ein neues Manifest (Freigabe-Prüfung Punkt 8: jede Datei gehört
+  zum Release `version`, SHA256 stimmt).
+
 ## 3. Architektur (Vorschlag)
 
 ### 3.1 Henne-Ei-Problem
@@ -1145,6 +1164,7 @@ C:\ms\sl\
 │   ├── firmware.json     ← Versionsmerker
 │   ├── ESP32S3_dual_can\ ← Application_….bin + merged-flash_….bin
 │   └── …                 ← je Target ein Ordner (14)
+├── karten\               ← Aufgabenkarten (PDF, siehe 2.8)
 ├── downloads\            ← Cache, ermöglicht Offline-Wiederholung
 └── logs\                 ← install_<JJJJMMTT>_<hhmmss>.log je Lauf
 ```

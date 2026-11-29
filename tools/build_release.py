@@ -74,6 +74,8 @@ def notes(m: dict, version: str, sha: str) -> str:
         f"| 4diac IDE | {m['fordiac_ide']['version']} |",
         f"| Auto-Import-Plugin | {m['fordiac_autoimport']['version']} |",
         f"| logiBUS-Firmware | {t1}, Build `{fw.get('build', '?')}` |",
+        *([f"| Aufgabenkarten (training1_cards) | {m['task_cards']['version']} |"]
+          if "task_cards" in m else []),
         "",
         "### Trainings-Repos",
         "",

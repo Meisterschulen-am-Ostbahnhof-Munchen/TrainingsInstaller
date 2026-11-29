@@ -2,8 +2,9 @@
 =========================
 
 Installiert alles für die 4diac-Schulung nach C:\ms\sl – ohne Administratorrechte:
-Git, Python, 4diac IDE (mit automatischem Projektimport), alle Trainings-Projekte
-und die logiBUS-Firmware (wird nur abgelegt, nicht auf Geräte gespielt).
+Git, Python, 4diac IDE (mit automatischem Projektimport), alle Trainings-Projekte,
+die Aufgabenkarten zu Training 1 und die logiBUS-Firmware (wird nur abgelegt, nicht
+auf Geräte gespielt).
 
 So geht's
 ---------
@@ -16,6 +17,7 @@ So geht's
      - „4diac IDE“                 (IDE mit Workspace-Auswahl)
      - „4diac – Training 1“ usw.   (IDE direkt mit dem jeweiligen Training)
      - „logiBUS ELF-Verwaltung“
+     - „4diac Aufgabenkarten“       (Karten zu Training 1 als PDF zum Drucken)
    Im Startmenü zusätzlich „4diac Trainings-Installer“ für spätere Läufe.
 
 Eigenes neues Projekt
