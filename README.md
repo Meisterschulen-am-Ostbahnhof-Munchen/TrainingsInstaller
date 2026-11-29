@@ -4,6 +4,38 @@ Trainings-Installer für Git, Python, 4diac IDE, training1 und weitere – alles
 `C:\ms\sl`, ohne Administratorrechte, Versionen fest im `manifest.json`.
 Konzept und Entscheidungen: [KONZEPT.md](KONZEPT.md).
 
+## Für Schüler: Installation
+
+Windows-Rechner, keine Administratorrechte nötig, Internet erforderlich.
+
+1. ZIP laden:
+   **[TrainingsInstaller.zip](https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/TrainingsInstaller/releases/latest/download/TrainingsInstaller.zip)**
+   (der Link liefert immer die neueste Version)
+2. Rechtsklick auf die ZIP → Eigenschaften → „Zulassen“ anhaken → OK.
+   Sonst meldet sich beim Start Windows SmartScreen („Der Computer wurde durch Windows geschützt“).
+3. ZIP entpacken, im entpackten Ordner Doppelklick auf `install.cmd`.
+4. Im Fenster auf **„Installieren / Reparieren“** klicken. Das lädt rund 0,5 GB und dauert
+   ein paar Minuten.
+
+Danach liegen auf dem Desktop:
+
+| Verknüpfung | Wofür |
+|---|---|
+| „4diac – Training 1“ usw. | 4diac IDE direkt mit dem jeweiligen Training |
+| „4diac IDE“ | 4diac IDE mit Workspace-Auswahl |
+| „4diac Projekte“ | Ordner mit allen Trainings |
+| „4diac Aufgabenkarten“ | Aufgabenkarten zu Training 1 als PDF zum Drucken |
+| „logiBUS ELF-Verwaltung“ | ELF-Bibliotheken auf das Gerät bringen |
+
+Später startest du den Installer über das Startmenü („4diac Trainings-Installer“). Damit
+geht dann:
+- **Trainings aktualisieren** – neuer Stand, deine geänderten Übungen bleiben gesichert
+- **Neues Projekt** – eigenes Projekt aus der leeren Vorlage, z. B. `Maehwerk`
+- **Dokumentieren** – PDF eines Projekts im Schaltplan-Stil nach `C:\ms\sl\dokumentation`
+
+Neue Versionen des Installers bietet das Fenster beim Start selbst an.
+Bei Problemen die neueste Datei aus `C:\ms\sl\logs` an die Lehrkraft geben.
+
 ## Aufbau
 
 | Datei | Zweck |
