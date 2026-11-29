@@ -101,7 +101,9 @@ class ProjectsTest(unittest.TestCase):
                          self.paths.root / "dokumentation" / "4diac_training1_test_AX_Dokumentation.pdf")
 
     def test_not_ready_without_install(self):
-        self.assertEqual(len(document.ready(self.paths, self.m)), 3)
+        missing = document.ready(self.paths, self.m)
+        self.assertEqual(len(missing), 4 if "vt_render" in self.m["document_project"] else 3)
+        self.assertEqual("vt_render" in self.m["document_project"], "vt-render" in missing)
 
 
 class PoolTest(unittest.TestCase):
