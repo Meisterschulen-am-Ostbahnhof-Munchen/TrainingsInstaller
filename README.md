@@ -48,7 +48,8 @@ python tools/check_manifest.py --full   # zusätzlich Git, Python, IDE laden und
 
 Geprüft wird: alle Repos öffentlich und mit dem Tag aus dem Manifest, alle auf dem Tag
 von `4diac_training1`, `.lib` in jedem Repo inhaltsgleich mit training1, `firmware.json`
-(SHA256, Tag, Build, alle `.bin` am Release), `tool_shortcuts`-Skripte im Tag, alle URLs.
+(SHA256, Tag, Build, alle `.bin` am Release), `tool_shortcuts`-Skripte im Tag, alle URLs,
+Aufgabenkarten (gehören zum Release `task_cards.version`, SHA256).
 Hängt der `.lib`-Sync eines Repos, bleibt die Prüfung rot – dann erst den Sync-PR mergen
 oder das Repo vorübergehend aus dem Manifest nehmen. In CI läuft die Prüfung bei jeder
 Änderung an `manifest.json` (`.github/workflows/manifest-check.yml`).

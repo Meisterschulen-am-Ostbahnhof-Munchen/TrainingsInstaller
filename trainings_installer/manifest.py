@@ -45,6 +45,7 @@ def validate(m: dict) -> list[str]:
             p.append(f"'{key}.url' muss https:// sein")
         if key in TOOLS and not e.get("version"):
             p.append(f"'{key}.version' fehlt")
+    p += _validate_cards(m.get("task_cards"))
     repos = m.get("repos")
     if not isinstance(repos, dict) or not repos:
         p.append("'repos' fehlt oder ist leer")
@@ -66,6 +67,34 @@ def validate(m: dict) -> list[str]:
         p.append(f"genau ein Repo braucht 'template_for_new_projects' (gefunden: {templates})")
     if "4diac_training1" not in repos:
         p.append("'repos.4diac_training1' fehlt (Bezug für die Firmware)")
+    return p
+
+
+def _validate_cards(c) -> list[str]:
+    """task_cards ist optional; wenn vorhanden, vollständig (KONZEPT.md 2.8)."""
+    if c is None:
+        return []
+    if not isinstance(c, dict):
+        return ["'task_cards' muss ein Objekt sein"]
+    p = [f"'task_cards.{f}' fehlt" for f in ("version", "target", "shortcut")
+         if not isinstance(c.get(f), str) or not c[f]]
+    if isinstance(c.get("target"), str) and not re.match(r"^[A-Za-z0-9_-]+$", c["target"]):
+        p.append("'task_cards.target' muss ein einfacher Ordnername sein")
+    files = c.get("files")
+    if not isinstance(files, list) or not files:
+        return p + ["'task_cards.files' fehlt oder ist leer"]
+    names = set()
+    for i, e in enumerate(files):
+        url, sha = (e.get("url"), e.get("sha256")) if isinstance(e, dict) else (None, None)
+        if not isinstance(url, str) or not url.startswith("https://"):
+            p.append(f"'task_cards.files[{i}].url' fehlt oder ist nicht https://")
+            continue
+        if not isinstance(sha, str) or not SHA_RE.match(sha):
+            p.append(f"'task_cards.files[{i}].sha256' ist keine SHA256")
+        name = url_filename(url)
+        if name in names or not re.match(r"^[A-Za-z0-9_.-]+$", name):
+            p.append(f"'task_cards.files[{i}]': Dateiname {name!r} doppelt oder ungültig")
+        names.add(name)
     return p
 
 

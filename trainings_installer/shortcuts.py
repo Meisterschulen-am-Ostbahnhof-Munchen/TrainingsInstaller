@@ -54,6 +54,11 @@ def plan(paths: Paths, m: dict, rep: Reporter | None = None) -> list[Shortcut]:
                 continue
             out.append(Shortcut(t["name"], str(paths.python / "pythonw.exe"), script.name,
                                 str(repos.repo_dir(paths, name) / t["workdir"])))
+    c = m.get("task_cards")
+    if c and (paths.root / c["target"]).is_dir():
+        d = str(paths.root / c["target"])
+        out.append(Shortcut(c["shortcut"], d, "", d,
+                            description="Aufgabenkarten zu Training 1 (PDF zum Drucken)"))
     tpl = next(e for e in m["repos"].values() if e.get("template_for_new_projects"))
     for proj in repos.own_projects(paths, m):
         out.append(Shortcut(f"4diac – {proj.name}", ide,

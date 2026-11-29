@@ -11,6 +11,7 @@ Ein Manifest darf nur veröffentlicht werden, wenn alle Tags stimmen (KONZEPT.md
   6. tool_shortcuts: Skript existiert im Tag
   7. Werkzeuge (Git, Python, IDE, Plugin): URL erreichbar; Plugin-SHA256 geprüft
      (mit --full werden auch Git, Python und IDE geladen und geprüft, ca. 410 MB)
+  8. Aufgabenkarten: jede Datei gehört zum Release task_cards.version, SHA256 geprüft
 
 Aufruf:  python tools/check_manifest.py [manifest.json] [--full]
 Exit 0 = freigegeben, 1 = NICHT freigeben.
@@ -207,6 +208,21 @@ def main() -> int:
                     ok(f"{key} {e['version']}: erreichbar (SHA256 nur mit --full)")
         except urllib.error.URLError as ex:
             fail(f"{key}: {e['url']} nicht erreichbar ({ex})")
+
+    if "task_cards" in m:
+        c = m["task_cards"]
+        print(f"8. Aufgabenkarten {c['version']}")
+        for e in c["files"]:
+            name = mf.url_filename(e["url"])
+            if f"/releases/download/{c['version']}/" not in e["url"]:
+                fail(f"{name}: URL gehört nicht zum Release {c['version']}")
+                continue
+            try:
+                sha, _ = sha256_url(e["url"])
+                (ok if sha == e["sha256"] else fail)(
+                    f"{name}: SHA256" + ("" if sha == e["sha256"] else f" {sha[:12]}… ≠ Manifest"))
+            except urllib.error.URLError as ex:
+                fail(f"{name}: nicht erreichbar ({ex})")
 
     return report(errors)
 

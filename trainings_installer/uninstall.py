@@ -3,7 +3,7 @@
 Entfernt wird alles, was der Installer angelegt hat:
   - eigene Verknüpfungen (nur die aus shortcuts.json, nie fremde)
   - eigene Einträge im Benutzer-PATH (alle anderen bleiben)
-  - tools\\, firmware\\, downloads\\, logs\\, installer\\, shortcuts.json
+  - tools\\, firmware\\, karten\\, downloads\\, logs\\, installer\\, shortcuts.json
   - prj\\ nur, wenn dort keine Schülerarbeit liegt – sonst wird gefragt (GUI) bzw. prj bleibt
     stehen (headless), außer mit --mit-projekten
 Gelöscht werden nur diese bekannten Unterordner; C:\\ms\\sl selbst nur, wenn es danach leer ist.
@@ -189,6 +189,8 @@ def uninstall(rep: Reporter, paths: Paths | None = None, remove_projects: bool |
     now = [paths.firmware, paths.firmware.with_name("firmware.neu"), paths.downloads,
            paths.root / "installer.neu", paths.root / "installer.neu.tmp",
            paths.root / "installer.alt", paths.root / "installer.tmp"]
+    if m.get("task_cards"):
+        now.append(paths.root / m["task_cards"]["target"])
     now += [p for p in paths.tools.iterdir() if p != paths.python] if paths.tools.is_dir() else []
     if remove_projects:
         now.append(paths.prj)

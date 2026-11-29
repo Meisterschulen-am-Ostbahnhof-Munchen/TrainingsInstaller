@@ -9,7 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import cleanup, firmware, manifest, own_update, repos, shortcuts, tools, winsys
+from . import cards, cleanup, firmware, manifest, own_update, repos, shortcuts, tools, winsys
 from .download import DownloadError
 from .paths import Paths
 from .report import Reporter, log
@@ -110,6 +110,9 @@ def install(rep: Reporter, paths: Paths | None = None) -> bool:
                      "wenn alle Trainings und eigenen Projekte aktualisiert sind "
                      "(sonst passen die ELFs nicht)")
 
+    if "task_cards" in m:
+        guarded("Aufgabenkarten", cards.install, paths, m, rep)
+
     guarded("Workspace-Liste", shortcuts.write_workspace_list, paths, m, rep)
     guarded("Verknüpfungen", shortcuts.apply, paths, m, rep)
 
@@ -171,6 +174,11 @@ def check(rep: Reporter, paths: Paths | None = None) -> bool:
             f"Firmware: {m['firmware']['build']}")
     else:
         rep.warn("Firmware: nicht abgelegt")
+    if "task_cards" in m:
+        bad = cards.missing(paths, m)
+        (rep.warn if bad else rep.skip)(
+            f"Aufgabenkarten {m['task_cards']['version']}"
+            + (f": fehlen bzw. veraltet: {', '.join(bad)}" if bad else ""))
     from .report import current_logfile
     todo = cleanup.plan(paths, m, keep_log=current_logfile())
     if todo:
