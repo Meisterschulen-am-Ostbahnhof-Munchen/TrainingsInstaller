@@ -48,11 +48,8 @@ def validate(m: dict) -> list[str]:
             p.append(f"'{key}.version' fehlt")
     if "task_cards" in m:   # fehlt = in Ordnung; vorhanden (auch null) = vollständig
         p += _validate_cards(m["task_cards"])
-<<<<<<< HEAD
     if "document_project" in m:
         p += _validate_document(m["document_project"], (m.get("python") or {}).get("version", ""))
-=======
->>>>>>> origin/main
     repos = m.get("repos")
     if not isinstance(repos, dict) or not repos:
         p.append("'repos' fehlt oder ist leer")
@@ -106,7 +103,6 @@ def _validate_cards(c) -> list[str]:
     return p
 
 
-<<<<<<< HEAD
 def wheel_fits(filename: str, python_version: str) -> bool:
     """Passt die Wheel-Datei zu CPython <python_version> unter Windows x64?"""
     parts = filename[:-4].split("-") if filename.endswith(".whl") else []
@@ -149,8 +145,6 @@ def _validate_document(d, python_version: str) -> list[str]:
     return p
 
 
-=======
->>>>>>> origin/main
 def check_firmware_sync(m: dict, firmware_json: dict) -> list[str]:
     """Synchron-Prüfung (KONZEPT.md 2.7): Firmware und alle Repos auf demselben Tag."""
     p: list[str] = []
