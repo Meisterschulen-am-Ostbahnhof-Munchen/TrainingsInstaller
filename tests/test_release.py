@@ -13,6 +13,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import build_release  # noqa: E402
 
+sys.path.insert(0, str(ROOT))
+from trainings_installer import selfupdate  # noqa: E402
+from trainings_installer.download import sha256_file  # noqa: E402
+
 
 class ReleaseZipTest(unittest.TestCase):
     def setUp(self):
@@ -38,6 +42,10 @@ class ReleaseZipTest(unittest.TestCase):
         version = (ROOT / "version.txt").read_text(encoding="utf-8").strip()
         self.assertEqual(build_release.main(["--tag", "v0.0.0-falsch", "--out", str(self.tmp)]), 1)
         self.assertEqual(build_release.main(["--tag", f"v{version}", "--out", str(self.tmp)]), 0)
+        info = json.loads((self.tmp / build_release.INFO_NAME).read_text(encoding="utf-8"))
+        rel = selfupdate.release_from_info(info)   # genau das liest das Selbst-Update
+        self.assertEqual(rel.version, version)
+        self.assertEqual(rel.sha256, sha256_file(self.tmp / build_release.ZIP_NAME))
         notes = (self.tmp / "RELEASE_NOTES.md").read_text(encoding="utf-8")
         m = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
         for name in m["repos"]:

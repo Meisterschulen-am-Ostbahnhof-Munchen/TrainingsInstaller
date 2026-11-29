@@ -59,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: >
-          gh release create "$env:TAG" dist/TrainingsInstaller.zip
+          gh release create "$env:TAG" dist/TrainingsInstaller.zip dist/TrainingsInstaller.json
           --title "Trainings-Installer $env:TAG"
           --notes-file dist/RELEASE_NOTES.md
           --verify-tag
