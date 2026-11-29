@@ -11,7 +11,8 @@ Ein Manifest darf nur veröffentlicht werden, wenn alle Tags stimmen (KONZEPT.md
   6. tool_shortcuts: Skript existiert im Tag
   7. Werkzeuge (Git, Python, IDE, Plugin): URL erreichbar; Plugin-SHA256 geprüft
      (mit --full werden auch Git, Python und IDE geladen und geprüft, ca. 410 MB)
-  8. Aufgabenkarten: jede Datei gehört zum Release task_cards.version, SHA256 geprüft
+  8. Aufgabenkarten: jede Datei und jedes Einzelkarten-ZIP gehört zum Release
+     task_cards.version, SHA256 geprüft
   9. Projekt-Dokumentation: Tags von DocumentTheProject und IEC61499_FunctionBlock_SVG,
      Python-Pakete erreichbar (mit --full SHA256); Wheel passt zur Python-Version (Punkt 1)
 
@@ -214,7 +215,7 @@ def main() -> int:
     if "task_cards" in m:
         c = m["task_cards"]
         print(f"8. Aufgabenkarten {c['version']}")
-        for e in c["files"]:
+        for e in c["files"] + c.get("archives", []):
             name = mf.url_filename(e["url"])
             if f"/releases/download/{c['version']}/" not in e["url"]:
                 fail(f"{name}: URL gehört nicht zum Release {c['version']}")

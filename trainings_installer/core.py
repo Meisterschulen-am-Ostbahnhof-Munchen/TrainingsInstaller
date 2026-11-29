@@ -7,6 +7,7 @@ from __future__ import annotations
 import platform
 import shutil
 import sys
+import zipfile
 from pathlib import Path
 
 from . import cards, cleanup, document, firmware, manifest, own_update, repos, shortcuts, tools, winsys
@@ -79,7 +80,8 @@ def install(rep: Reporter, paths: Paths | None = None) -> bool:
         try:
             return fn(*args)
         except (tools.StepError, repos.GitError, firmware.FirmwareError, DownloadError,
-                document.DocumentError, OSError, RuntimeError) as e:
+                document.DocumentError, cards.CardsError, zipfile.BadZipFile, OSError,
+                RuntimeError) as e:
             log.exception(title)
             rep.error(f"{title}: {e}")
             return None

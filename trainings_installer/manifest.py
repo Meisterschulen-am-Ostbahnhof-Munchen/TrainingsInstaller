@@ -100,6 +100,21 @@ def _validate_cards(c) -> list[str]:
         if name in names or not re.match(r"^[A-Za-z0-9_.-]+$", name):
             p.append(f"'task_cards.files[{i}]': Dateiname {name!r} doppelt oder ungültig")
         names.add(name)
+    archives = c.get("archives", [])
+    if not isinstance(archives, list):
+        return p + ["'task_cards.archives' muss eine Liste sein"]
+    folders = set()
+    for i, a in enumerate(archives):
+        a = a if isinstance(a, dict) else {}
+        url, sha, folder = a.get("url"), a.get("sha256"), a.get("folder")
+        if not isinstance(url, str) or not url.startswith("https://") or not url.endswith(".zip"):
+            p.append(f"'task_cards.archives[{i}].url' fehlt oder ist kein https://…zip")
+        if not isinstance(sha, str) or not SHA_RE.match(sha):
+            p.append(f"'task_cards.archives[{i}].sha256' ist keine SHA256")
+        if not isinstance(folder, str) or not re.match(r"^[A-Za-z0-9_-]+$", folder) or folder in folders:
+            p.append(f"'task_cards.archives[{i}].folder' fehlt, doppelt oder ist kein einfacher Ordnername")
+        else:
+            folders.add(folder)
     return p
 
 
