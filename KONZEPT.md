@@ -865,14 +865,21 @@ GUI-Knopf **„Firmware aufspielen“** bzw. `--flash <Target> [--port COMx]`
   **ESP32-P4** gilt: Target `*_V3` nur ab Revision v3, das Target ohne `_V3` nur darunter –
   sonst verweigert der Bootloader den Start. Passt es nicht, wird nichts geschrieben und die
   Meldung nennt das richtige Target.
-- **COM-Port** aus der Registry (`HARDWARE\DEVICEMAP\SERIALCOMM`, ohne Admin lesbar).
-  USB-Geräte (`USBSER` = natives USB-Serial/JTAG, alle Boards außer `ESP32S31_Trainer20`;
-  USB-UART-Brücke) werden vorgewählt, eingebaute COM-Ports nicht. Mehrere USB-Geräte → Auswahl.
+- **COM-Port** aus der Registry (`HARDWARE\DEVICEMAP\SERIALCOMM`, ohne Admin lesbar), dazu
+  der Gerätename aus `SYSTEM\CurrentControlSet\Enum\USB` (`Device Parameters\PortName`):
+  Mit Hersteller-Treiber heißt z. B. eine CH343-Brücke `\Device\Serial2`, nicht `USBSER`.
+  USB-Geräte werden vorgewählt (Anzeige z. B. `COM10 (USB-Enhanced-SERIAL CH343)`),
+  eingebaute COM-Ports nicht. Mehrere USB-Geräte → Auswahl.
+- **Getestet** 2026-11-29 an einem ESP32-P4 Rev. v1.3 (NodeISO20, CH343-Brücke, COM10):
+  `chip-id` → `_V3` korrekt abgelehnt, `ESP32P4_NodeISO20` geschrieben (2,4 MB, 0x0–0x251fff,
+  ~20 s bei 921600 Baud, Hash geprüft), Fortschritt in der Aktivitätsanzeige.
 - Fortschritt (`Writing at … bytes`) geht in Balken und Aktivitätsanzeige, alle anderen
   Zeilen ins Log. Klappt die Verbindung nicht: Hinweis auf Datenkabel, belegten Port bzw.
   BOOT-Taste.
-- `ESP32S31_Trainer20` hängt an der USB-UART-Brücke des CoreBoards – dafür braucht Windows
-  evtl. einen Treiber (Admin). Offen: welcher Brückenchip.
+- Boards mit USB-UART-Brücke (z. B. NodeISO20 mit CH343, `ESP32S31_Trainer20` über das
+  CoreBoard) brauchen unter Windows evtl. einen Treiber (Admin), falls der Windows-eigene
+  `usbser` die Brücke nicht übernimmt – auf einem Schul-PC prüfen. Offen: Brückenchip des
+  Trainer20.
 - Danach gehen Updates auch übers Netz (OTA, `Application_<Target>.bin`) über die
   Weboberfläche des Knotens; das macht der Installer nicht.
 
