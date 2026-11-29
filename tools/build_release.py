@@ -5,7 +5,8 @@ Aufruf:  python tools/build_release.py [--tag vX.Y.Z] [--out dist]
   - prüft manifest.json mit derselben Prüfung wie der Installer (die Freigabe-Prüfung
     tools/check_manifest.py --full läuft im Release-Workflow vorher)
   - schreibt dist/TrainingsInstaller.zip (Ordner TrainingsInstaller\\ mit genau den Dateien
-    aus KONZEPT 3.3) und dist/RELEASE_NOTES.md
+    aus KONZEPT 3.3), dist/TrainingsInstaller.json (Version + SHA256 für das Selbst-Update)
+    und dist/RELEASE_NOTES.md
 Exit 0 = gebaut, 1 = Fehler.
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 from trainings_installer import manifest as mf  # noqa: E402
 
 ZIP_NAME = "TrainingsInstaller.zip"
+INFO_NAME = "TrainingsInstaller.json"   # Version + SHA256 für das Selbst-Update (ohne API)
 TOP = "TrainingsInstaller"
 FILES = ["install.cmd", "Neues Projekt.cmd", "install.ps1", "manifest.json", "version.txt", "LIESMICH.txt"]
 PACKAGE = "trainings_installer"
@@ -114,6 +116,8 @@ def main(argv: list[str]) -> int:
 
     out = Path(a.out)
     sha = build_zip(out / ZIP_NAME)
+    (out / INFO_NAME).write_text(json.dumps({"version": version, "asset": ZIP_NAME, "sha256": sha},
+                                            indent=1) + "\n", encoding="utf-8")
     (out / "RELEASE_NOTES.md").write_text(notes(m, version, sha), encoding="utf-8")
     print(f"{out / ZIP_NAME}  SHA256 {sha}")
     return 0

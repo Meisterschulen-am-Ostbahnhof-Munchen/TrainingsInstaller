@@ -1141,14 +1141,18 @@ So ist jederzeit nachvollziehbar, welcher Teilnehmer welchen Stand hat (`version
 Bericht und im Log).
 
 **Selbst-Update:**
-1. Bei jedem Start (nur wenn online) fragt der Installer
+1. Bei jedem Start (nur wenn online) lädt der Installer die kleine
+   `TrainingsInstaller.json` (Version, Asset, SHA256) über den festen Link
+   `https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/TrainingsInstaller/releases/latest/download/TrainingsInstaller.json`
+   – kein API-Aufruf, also **kein Limit** für einen ganzen Kursraum hinter einer IP. Nur wenn
+   sie fehlt (Releases vor 0.1.5), fragt er
    `GET https://api.github.com/repos/Meisterschulen-am-Ostbahnhof-Munchen/TrainingsInstaller/releases/latest`
    ab – ohne Login. Offline oder Fehler → einfach weiter mit der vorhandenen Version.
 2. Ist der Tag neuer als `version.txt`:
    - **GUI:** „Neue Version x.y.z verfügbar – jetzt aktualisieren?“ (Ja/Nein)
    - **headless:** nur Hinweis im Bericht; aktualisiert wird mit `--self-update`.
-3. Aktualisieren: `TrainingsInstaller.zip` laden, SHA256 gegen den Digest des Assets aus
-   der GitHub-API prüfen, nach `C:\ms\sl\installer.neu\` entpacken, erst dann
+3. Aktualisieren: `TrainingsInstaller.zip` (`releases/download/v<Version>/…`) laden, SHA256
+   gegen `TrainingsInstaller.json` bzw. den Digest des Assets aus der GitHub-API prüfen, nach `C:\ms\sl\installer.neu\` entpacken, erst dann
    `installer\` ersetzen und den Installer **neu starten**. Bricht etwas ab, bleibt die
    alte Version.
 4. Nach dem Neustart gilt das **neue Manifest** – die eigentlichen Updates (IDE, Repos,
@@ -1173,9 +1177,12 @@ Umsetzung (`selfupdate.py`, `install.ps1`):
   gesperrt), `installer.neu` → `installer`, dann `installer.alt` löschen. Klappt das
   Umbenennen nicht, läuft die bisherige Version weiter und `installer.neu` wird beim
   nächsten Start übernommen – nie ein halb gelöschtes `installer\`.
-- Die GitHub-API erlaubt ohne Login 60 Abfragen pro Stunde und IP. Ein ganzer Kursraum
-  hinter einer IP kann das überschreiten; dann wird die Prüfung still übersprungen,
-  `--self-update` meldet den Fehler.
+- `TrainingsInstaller.json` baut `tools/build_release.py` neben das ZIP; der Release-Workflow
+  lädt beide hoch. Sie kommt aus demselben Release wie das ZIP (über HTTPS), ist also so
+  vertrauenswürdig wie der API-Digest. Ohne gültige SHA256 wird nicht aktualisiert.
+- Die GitHub-API erlaubt ohne Login 60 Abfragen pro Stunde und IP – deshalb nur noch
+  Rückfall für alte Releases. Wird das Limit dann überschritten, wird die Prüfung still
+  übersprungen, `--self-update` meldet den Fehler.
 
 ### 3.4 Verzeichnisstruktur auf dem Ziel-PC (Vorschlag)
 

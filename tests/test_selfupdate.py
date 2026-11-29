@@ -44,6 +44,31 @@ class VersionTest(unittest.TestCase):
             with self.assertRaises(selfupdate.SelfUpdateError):
                 selfupdate.release_from_api(bad)
 
+    def test_info(self):
+        ok = {"version": "9.9.9", "asset": "TrainingsInstaller.zip", "sha256": SHA.upper()}
+        rel = selfupdate.release_from_info(ok)
+        self.assertEqual((rel.version, rel.sha256), ("9.9.9", SHA))
+        self.assertEqual(rel.url, "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/"
+                                  "TrainingsInstaller/releases/download/v9.9.9/TrainingsInstaller.zip")
+        for bad in ({**ok, "version": "v9.9.9"}, {**ok, "version": "9.9"}, {**ok, "sha256": ""},
+                    {**ok, "sha256": "x" * 64}, {**ok, "asset": "andere.zip"}, {}):
+            with self.assertRaises(selfupdate.SelfUpdateError):
+                selfupdate.release_from_info(bad)
+
+    def test_latest_prefers_info_without_api(self):
+        info = {"version": "9.9.9", "asset": "TrainingsInstaller.zip", "sha256": SHA}
+        with mock.patch.object(selfupdate, "_get_json", return_value=info) as get:
+            self.assertEqual(selfupdate.latest().version, "9.9.9")
+        self.assertEqual([c.args[0] for c in get.call_args_list], [selfupdate.INFO_URL])
+
+    def test_latest_falls_back_to_api(self):
+        def fake(url, timeout, accept="application/json"):
+            if url == selfupdate.INFO_URL:   # z. B. 404 bei Releases vor 0.1.5
+                raise selfupdate.SelfUpdateError("HTTP Error 404")
+            return api(tag="v9.9.8")
+        with mock.patch.object(selfupdate, "_get_json", side_effect=fake):
+            self.assertEqual(selfupdate.latest().version, "9.9.8")
+
     def test_offline_is_silent(self):
         with mock.patch.object(selfupdate, "latest", side_effect=selfupdate.SelfUpdateError("offline")):
             self.assertIsNone(selfupdate.newer_release("0.1.1"))

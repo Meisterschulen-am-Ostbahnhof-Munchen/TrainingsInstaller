@@ -1,9 +1,12 @@
 """Selbst-Update (KONZEPT.md 3.3).
 
-1. GitHub-API releases/latest abfragen (ohne Login). Offline/Fehler → mit der vorhandenen
-   Version weiter.
+1. TrainingsInstaller.json über den festen Link releases/latest/download/… laden (kein
+   API-Limit, ein ganzer Kursraum hinter einer IP ist kein Problem). Fehlt sie (Releases vor
+   0.1.5), GitHub-API releases/latest abfragen (ohne Login, 60/h je IP). Offline/Fehler →
+   mit der vorhandenen Version weiter.
 2. Neuer als version.txt → GUI fragt, headless nur Hinweis; --self-update aktualisiert.
-3. TrainingsInstaller.zip laden, SHA256 gegen den Digest des Assets aus der API prüfen,
+3. TrainingsInstaller.zip laden, SHA256 gegen TrainingsInstaller.json bzw. den Digest des
+   Assets aus der API prüfen,
    nach installer.neu.tmp entpacken, Inhalt prüfen, dann zu installer.neu umbenennen.
 4. installer\\ ersetzt install.ps1 beim nächsten Start (Python läuft dann nicht mehr);
    die GUI startet dafür den Installer gleich neu.
@@ -29,6 +32,8 @@ from .report import Reporter, log
 REPO = "Meisterschulen-am-Ostbahnhof-Munchen/TrainingsInstaller"
 API_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
 ASSET = "TrainingsInstaller.zip"
+INFO = "TrainingsInstaller.json"   # {"version", "asset", "sha256"} – baut tools/build_release.py
+INFO_URL = f"https://github.com/{REPO}/releases/latest/download/{INFO}"
 TOP = "TrainingsInstaller"
 REQUIRED = ("install.cmd", "install.ps1", "manifest.json", "version.txt",
             "trainings_installer/__main__.py")
@@ -51,16 +56,43 @@ def parse_version(s: str) -> tuple[int, int, int] | None:
     return tuple(int(x) for x in m.groups()) if m else None
 
 
-def latest(timeout: float = 5) -> Release:
-    """Neuestes Release laut GitHub-API. Wirft SelfUpdateError bei jedem Problem."""
-    req = urllib.request.Request(API_URL, headers={"User-Agent": USER_AGENT,
-                                                   "Accept": "application/vnd.github+json"})
+def _get_json(url: str, timeout: float, accept: str = "application/json") -> dict:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             data = json.loads(r.read().decode("utf-8"))
     except (OSError, ValueError) as e:
         raise SelfUpdateError(f"GitHub nicht erreichbar: {e}") from e
-    return release_from_api(data)
+    if not isinstance(data, dict):
+        raise SelfUpdateError(f"Unerwartete Antwort von {url}")
+    return data
+
+
+def latest(timeout: float = 5) -> Release:
+    """Neuestes Release. Erst TrainingsInstaller.json (ohne API-Limit), sonst GitHub-API.
+    Wirft SelfUpdateError bei jedem Problem."""
+    try:
+        return release_from_info(_get_json(INFO_URL, timeout))
+    except SelfUpdateError as e:
+        log.debug(f"{INFO}: {e} – frage die GitHub-API")
+    return release_from_api(_get_json(API_URL, timeout, "application/vnd.github+json"))
+
+
+def zip_url(version: str) -> str:
+    return f"https://github.com/{REPO}/releases/download/v{version}/{ASSET}"
+
+
+def release_from_info(data: dict) -> Release:
+    """TrainingsInstaller.json aus demselben Release wie das ZIP (über HTTPS geladen)."""
+    version = str(data.get("version", ""))
+    sha = str(data.get("sha256", "")).lower()
+    if not parse_version(version) or version.startswith("v"):
+        raise SelfUpdateError(f"Unerwartete Version in {INFO}: {version!r}")
+    if data.get("asset") != ASSET:
+        raise SelfUpdateError(f"{INFO} nennt kein {ASSET}")
+    if not manifest.SHA_RE.match(sha):
+        raise SelfUpdateError(f"{INFO} hat keine gültige SHA256 – nicht prüfbar")
+    return Release(version, zip_url(version), sha)
 
 
 def release_from_api(data: dict) -> Release:
