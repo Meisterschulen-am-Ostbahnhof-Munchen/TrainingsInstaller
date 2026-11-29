@@ -173,6 +173,20 @@ def _validate_document(d, python_version: str) -> list[str]:
         if not wheel_fits(url_filename(url), python_version):
             p.append(f"'document_project.packages[{i}]': {url_filename(url)} passt nicht zu "
                      f"Python {python_version} (Windows x64)")
+    if "vt_render" in d:   # optional: Bilder der Bedienoberfläche
+        v = d["vt_render"]
+        if not isinstance(v, dict):
+            return p + ["'document_project.vt_render' muss ein Objekt sein"]
+        p += [f"'document_project.vt_render.{f}' fehlt" for f in ("version", "url", "sha256")
+              if not isinstance(v.get(f), str) or not v[f]]
+        if isinstance(v.get("sha256"), str) and not SHA_RE.match(v["sha256"]):
+            p.append("'document_project.vt_render.sha256' ist keine SHA256")
+        url = v.get("url")
+        if isinstance(url, str) and not (
+                url.startswith("https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/AgIsoVirtualTerminal"
+                               "/releases/download/vt-render-v") and url.endswith("-windows-x64.zip")):
+            p.append("'document_project.vt_render.url' muss das Windows-Release vt-render-v… "
+                     "aus dem AgIsoVirtualTerminal-Fork sein")
     return p
 
 

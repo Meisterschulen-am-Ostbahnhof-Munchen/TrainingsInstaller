@@ -104,5 +104,106 @@ class ProjectsTest(unittest.TestCase):
         self.assertEqual(len(document.ready(self.paths, self.m)), 3)
 
 
+class PoolTest(unittest.TestCase):
+    """Bedienoberfläche: welcher ISO-Designer-Pool zu welchem Projekt gehört."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ventil = Path(self.tmp.name) / "repo" / "Ventilsteuerung"
+        self.project = self.ventil / "4diacIDE-workspace" / "test_B"
+        self.project.mkdir(parents=True)
+        (self.project / ".project").write_text("<x/>", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def pool(self, ws: str, translated: bool = True) -> Path:
+        d = self.ventil / "ISO-DesignerProjects" / ws / "DefaultPool"
+        (d / "Output").mkdir(parents=True)
+        (d / "DefaultPool.jop").write_text("<x/>", encoding="utf-8")
+        if translated:
+            (d / "Output" / "DefaultPool.iop").write_bytes(b"iop")
+        return d
+
+    def test_single_pool_is_automatic(self):
+        d = self.pool("Workspace")
+        self.pool("Workspace_Halb", translated=False)   # ohne .iop zählt nicht
+        choices, default = document.pool_choices(self.project)
+        self.assertEqual([c[0] for c in choices], ["Workspace/DefaultPool"])
+        self.assertEqual(default, d)
+
+    def test_several_pools_without_json_no_default(self):
+        self.pool("Workspace")
+        self.pool("Workspace_Joystick")
+        choices, default = document.pool_choices(self.project)
+        self.assertEqual(len(choices), 2)
+        self.assertIsNone(default)
+
+    def test_pools_json_filters_and_defaults(self):
+        self.pool("Workspace")
+        joy = self.pool("Workspace_Joystick")
+        self.pool("Workspace_AI")
+        (self.ventil / "pools.json").write_text(json.dumps({"version": 1, "pools": [
+            {"pool": "ISO-DesignerProjects/Workspace/DefaultPool", "projects": ["test_AX"], "default": True},
+            {"pool": "ISO-DesignerProjects/Workspace_Joystick/DefaultPool", "title": "Joystick",
+             "projects": ["test_B"], "default": True},
+            {"pool": "ISO-DesignerProjects/Workspace_AI/DefaultPool", "projects": ["test_B"]},
+            {"pool": "ISO-DesignerProjects/Gibts_nicht/DefaultPool", "projects": ["test_B"]}]}),
+            encoding="utf-8")
+        choices, default = document.pool_choices(self.project)
+        self.assertEqual([c[0] for c in choices],
+                         ["Workspace_Joystick/DefaultPool – Joystick", "Workspace_AI/DefaultPool"])
+        self.assertEqual(default, joy.resolve())
+
+    def test_vt_args(self):
+        from trainings_installer.report import Reporter
+        d = self.pool("Workspace")
+        scripts = self.ventil / "scripts_central"
+        scripts.mkdir()
+        (scripts / "list_mask_objects.py").write_text("", encoding="utf-8")
+        paths = Paths(Path(self.tmp.name) / "sl")
+        rep = Reporter()
+        args = document._vt_args(paths, {"repos": {}}, self.project, None, rep)
+        self.assertEqual(args, ["--vt-pool", str(d), "--pool-scripts", str(scripts)])
+        self.assertTrue(any("vt-render fehlt" in w for w in rep.report.warnings))
+        exe = document.vt_render_exe(paths)
+        exe.parent.mkdir(parents=True)
+        exe.write_bytes(b"exe")
+        self.assertEqual(document._vt_args(paths, {"repos": {}}, self.project, None, Reporter())[-2:],
+                         ["--vt-render", str(exe)])
+        self.assertEqual(document._vt_args(paths, {"repos": {}}, self.project, "", Reporter()), [])
+        with self.assertRaises(document.DocumentError):
+            document._vt_args(paths, {"repos": {}}, self.project, "Workspace_X/DefaultPool", Reporter())
+
+    def test_vt_render_install(self):
+        import hashlib
+        import zipfile
+        from trainings_installer.report import Reporter
+        z = Path(self.tmp.name) / "vt-render-vt-render-v1.0.0-windows-x64.zip"
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("vt-render-vt-render-v1.0.0-windows-x64/vt-render.exe", b"MZ")
+            f.writestr("vt-render-vt-render-v1.0.0-windows-x64/LICENSE", b"MIT")
+            f.writestr("vt-render-vt-render-v1.0.0-windows-x64/../boese.exe", b"x")
+        sha = hashlib.sha256(z.read_bytes()).hexdigest()
+        m = {"document_project": {"vt_render": {"version": "vt-render-v1.0.0", "url": z.as_uri(), "sha256": sha}}}
+        paths = Paths(Path(self.tmp.name) / "sl")
+        paths.ensure()
+        self.assertFalse(document.vt_render_ok(paths, m))
+        document._vt_render(paths, m, Reporter())
+        self.assertEqual(document.vt_render_exe(paths).read_bytes(), b"MZ")
+        self.assertTrue(document.vt_render_ok(paths, m))
+        self.assertFalse((paths.tools / "boese.exe").exists())
+
+    def test_manifest_vt_render_checked(self):
+        m = copy.deepcopy(real_manifest())
+        ok = {"version": "vt-render-v1.0.0", "sha256": "a" * 64,
+              "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/AgIsoVirtualTerminal/"
+                     "releases/download/vt-render-v1.0.0/vt-render-vt-render-v1.0.0-windows-x64.zip"}
+        m["document_project"]["vt_render"] = ok
+        self.assertEqual(manifest.validate(m), [])
+        m["document_project"]["vt_render"] = dict(ok, url="https://example.com/vt-render.zip")
+        self.assertTrue(any("vt_render.url" in p for p in manifest.validate(m)))
+
+
 if __name__ == "__main__":
     unittest.main()

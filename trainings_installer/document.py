@@ -6,12 +6,21 @@ Installiert werden
   - die Python-Pakete (reportlab, svglib, Pillow + Abhängigkeiten) als feste Wheel-Dateien mit
     SHA256, ohne Paket-Index: pip install --no-index --no-deps
 Die PDFs landen in C:\\ms\\sl\\dokumentation, nie in den Git-Repos der Projekte.
+
+Bedienoberfläche (ISOBUS-Objektpool mit Masken und Icons, --vt-pool): Die ISO-Designer-Pools
+liegen in den Repos (Ventilsteuerung/ISO-DesignerProjects/<Workspace>/<Pool>/ mit .jop und
+Output/<Pool>.iop) – ISO-Designer selbst braucht es dafür nicht. Welcher Pool zu welchem
+Projekt gehört, steht in Ventilsteuerung/pools.json; fehlt sie, gilt ein einziger Pool im
+Repo automatisch. vt-render (Bilder der Masken) bringt der Installer als festes Release mit
+(document_project.vt_render im Manifest).
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 
 from . import repos, winsys
@@ -39,6 +48,14 @@ def tool_dir(paths: Paths, m: dict) -> Path:
 
 def svg_dir(paths: Paths, m: dict) -> Path:
     return paths.tools / repo_name(m["document_project"]["svg_tool"]["url"])
+
+
+def vt_render_dir(paths: Paths) -> Path:
+    return paths.tools / "vt-render"
+
+
+def vt_render_exe(paths: Paths) -> Path:
+    return vt_render_dir(paths) / "vt-render.exe"
 
 
 def output_dir(paths: Paths) -> Path:
@@ -116,11 +133,50 @@ def _packages(paths: Paths, m: dict, rep: Reporter) -> None:
     rep.done(f"Python-Pakete für die Dokumentation installiert ({len(files)})")
 
 
+def vt_render_ok(paths: Paths, m: dict) -> bool:
+    e = m["document_project"].get("vt_render")
+    if not e:
+        return True
+    f = vt_render_dir(paths) / "VERSION.ms-sl"
+    return vt_render_exe(paths).is_file() and f.is_file() and f.read_text(encoding="ascii") == e["sha256"]
+
+
+def _vt_render(paths: Paths, m: dict, rep: Reporter) -> None:
+    """vt-render.exe (Release aus dem AgIsoVirtualTerminal-Fork) nach tools/vt-render."""
+    e = m["document_project"].get("vt_render")
+    if not e:
+        return
+    if vt_render_ok(paths, m):
+        rep.skip(f"vt-render {e['version']}")
+        return
+    archive = paths.downloads / url_filename(e["url"])
+    if fetch(e["url"], archive, e["sha256"], rep.progress):
+        rep.info(f"{archive.name} geladen, SHA256 geprüft")
+    neu = paths.tools / "vt-render.neu"
+    if neu.exists():
+        shutil.rmtree(neu)
+    neu.mkdir(parents=True)
+    with zipfile.ZipFile(archive) as z:
+        for info in z.infolist():
+            name = info.filename.rsplit("/", 1)[-1]
+            if not info.is_dir() and name in ("vt-render.exe", "README.md", "LICENSE", "VERSION.txt"):
+                (neu / name).write_bytes(z.read(info))
+    if not (neu / "vt-render.exe").is_file():
+        shutil.rmtree(neu)
+        raise DocumentError(f"{archive.name} enthält kein vt-render.exe")
+    (neu / "VERSION.ms-sl").write_text(e["sha256"], encoding="ascii")
+    if vt_render_dir(paths).exists():
+        shutil.rmtree(vt_render_dir(paths))
+    neu.rename(vt_render_dir(paths))
+    rep.done(f"vt-render {e['version']} installiert")
+
+
 def install(paths: Paths, m: dict, rep: Reporter) -> None:
     d = m["document_project"]
     _repo(paths, d["svg_tool"], rep)   # nur als Abhängigkeit von DocumentTheProject
     _repo(paths, d, rep)
     _packages(paths, m, rep)
+    _vt_render(paths, m, rep)
 
 
 def ready(paths: Paths, m: dict) -> list[str]:
@@ -132,7 +188,103 @@ def ready(paths: Paths, m: dict) -> list[str]:
             out.append(f"{repo_name(e['url'])} {e['ref']}")
     if not packages_ok(paths, m):
         out.append("Python-Pakete")
+    if not vt_render_ok(paths, m):
+        out.append("vt-render")
     return out
+
+
+# ------------------------------------------------------------------------ Bedienoberfläche
+
+POOLS_JSON = "pools.json"
+
+
+def _ventil(project: Path) -> Path:
+    """<Repo>/Ventilsteuerung zu <Repo>/Ventilsteuerung/4diacIDE-workspace/<Projekt>."""
+    return project.parent.parent
+
+
+def pool_dirs(project: Path) -> list[Path]:
+    """Alle übersetzten ISO-Designer-Pools des Repos (genau eine .jop und Output/<Pool>.iop)."""
+    root = _ventil(project) / "ISO-DesignerProjects"
+    out = []
+    for d in (sorted(root.glob("*/*")) if root.is_dir() else []):
+        jops = list(d.glob("*.jop")) if d.is_dir() else []
+        if len(jops) == 1 and (d / "Output" / f"{jops[0].stem}.iop").is_file():
+            out.append(d)
+    return out
+
+
+def pool_label(project: Path, pool: Path) -> str:
+    return pool.resolve().relative_to((_ventil(project) / "ISO-DesignerProjects").resolve()).as_posix()
+
+
+def pool_choices(project: Path) -> tuple[list[tuple[str, Path]], Path | None]:
+    """(Auswahl [(Anzeige, Ordner)], Vorschlag). pools.json im Repo hat Vorrang; ohne sie wird
+    ein einziger Pool automatisch vorgeschlagen, bei mehreren keiner."""
+    found = pool_dirs(project)
+    known = {d.resolve() for d in found}
+    f = _ventil(project) / POOLS_JSON
+    if f.is_file():
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+            entries = [e for e in data.get("pools", []) if isinstance(e, dict)]
+        except (ValueError, AttributeError):
+            entries = []
+        choices: list[tuple[str, Path]] = []
+        default = None
+        for e in entries:
+            d = (_ventil(project) / str(e.get("pool", ""))).resolve()
+            if d not in known:
+                continue
+            wanted = e.get("projects") or []
+            if wanted and project.name not in wanted:
+                continue
+            title = str(e.get("title") or "")
+            choices.append((pool_label(project, d) + (f" – {title}" if title else ""), d))
+            if e.get("default") and default is None:
+                default = d
+        if choices:
+            return choices, default
+    return [(pool_label(project, d), d) for d in found], (found[0] if len(found) == 1 else None)
+
+
+def pool_scripts(paths: Paths, m: dict, project: Path) -> Path | None:
+    """Ordner mit list_mask_objects.py: im eigenen Repo, sonst aus 4diac_training1."""
+    candidates = [_ventil(project) / "scripts_central"]
+    if "4diac_training1" in m.get("repos", {}):
+        candidates.append(repos.repo_dir(paths, "4diac_training1") / "Ventilsteuerung" / "scripts_central")
+    return next((c for c in candidates if (c / "list_mask_objects.py").is_file()), None)
+
+
+def _vt_args(paths: Paths, m: dict, project: Path, pool: Path | str | None, rep: Reporter) -> list[str]:
+    if pool == "":
+        return []
+    choices, default = pool_choices(project)
+    if pool is None:
+        if default is None:
+            if choices:
+                rep.info(f"Bedienoberfläche: {len(choices)} Pools im Repo, keiner zugeordnet – ohne "
+                         "Bedienoberfläche (Pool im Dialog bzw. mit --pool wählen)")
+            return []
+        chosen = default
+    else:
+        chosen = Path(pool)
+        if not chosen.is_absolute():
+            chosen = _ventil(project) / "ISO-DesignerProjects" / chosen
+        if chosen.resolve() not in {d.resolve() for d in pool_dirs(project)}:
+            raise DocumentError(f"Pool {pool} gibt es in diesem Repo nicht (vorhanden: "
+                                + ", ".join(pool_label(project, d) for d in pool_dirs(project)) + ")")
+    scripts = pool_scripts(paths, m, project)
+    if scripts is None:
+        rep.warn("Bedienoberfläche nicht dokumentiert: list_mask_objects.py (scripts_central) fehlt")
+        return []
+    args = ["--vt-pool", str(chosen), "--pool-scripts", str(scripts)]
+    if vt_render_exe(paths).is_file():
+        args += ["--vt-render", str(vt_render_exe(paths))]
+    else:
+        rep.warn("vt-render fehlt – Bedienoberfläche nur als Tabellen, ohne Bilder der Masken")
+    rep.info(f"Bedienoberfläche: {pool_label(project, chosen)}")
+    return args
 
 
 # ------------------------------------------------------------------------ Dokumentieren
@@ -173,7 +325,8 @@ def pdf_path(paths: Paths, project: Path) -> Path:
     return output_dir(paths) / f"{name}_Dokumentation.pdf"
 
 
-def document(rep: Reporter, paths: Paths | None = None, spec: str = "") -> bool:
+def document(rep: Reporter, paths: Paths | None = None, spec: str = "",
+             pool: Path | str | None = None) -> bool:
     """--document: PDF eines Projekts erzeugen. spec = Ordner, „Repo/Projekt“ oder Projektname."""
     from . import core   # Zyklus vermeiden
 
@@ -197,6 +350,11 @@ def document(rep: Reporter, paths: Paths | None = None, spec: str = "") -> bool:
     rep.info("Das dauert bei großen Projekten ein bis zwei Minuten …")
     cmd = [str(paths.python / "python.exe"), str(tool_dir(paths, m) / "document_project.py"),
            str(project), "--svg-tool", str(svg_dir(paths, m)), "-o", str(out)]
+    try:
+        cmd += _vt_args(paths, m, project, pool, rep)
+    except DocumentError as e:
+        rep.error(str(e))
+        return False
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                           text=True, encoding="utf-8", errors="replace", env=env,

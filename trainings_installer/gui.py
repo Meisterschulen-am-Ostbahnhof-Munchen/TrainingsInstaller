@@ -296,7 +296,34 @@ class App:
             sel = box.curselection()
             if sel:
                 chosen.append(str(found[sel[0]][1]))
+                chosen.append(pool_map.get(pool_var.get(), ""))
             dlg.destroy()
+
+        # Bedienoberfläche (ISOBUS-Pool): Auswahl je Projekt, Vorschlag aus pools.json bzw. einziger Pool
+        prow = ttk.Frame(dlg, padding=(10, 8, 10, 0))
+        prow.pack(fill="x")
+        ttk.Label(prow, text="Bedienoberfläche:").pack(side="left")
+        pool_var = tk.StringVar()
+        pool_box = ttk.Combobox(prow, textvariable=pool_var, state="readonly", width=52)
+        pool_box.pack(side="left", padx=6)
+        pool_map: dict[str, str] = {}
+        NONE = "keine (ohne Bedienoberfläche)"
+
+        def update_pools(_event=None) -> None:
+            sel = box.curselection()
+            pool_map.clear()
+            pool_map[NONE] = ""
+            default = None
+            if sel:
+                choices, default = document.pool_choices(found[sel[0]][1])
+                for label, d in choices:
+                    pool_map[label] = str(d)
+                default = next((lbl for lbl, d in choices if d == default), None)
+            pool_box["values"] = list(pool_map)
+            pool_box.set(default or NONE)
+
+        box.bind("<<ListboxSelect>>", update_pools)
+        update_pools()
 
         box.bind("<Double-Button-1>", ok)
         row = ttk.Frame(dlg, padding=10)
@@ -307,7 +334,7 @@ class App:
         if not chosen:
             return
         self.open_after = document.pdf_path(self.paths, Path(chosen[0]))
-        self.start(lambda rep, paths: document.document(rep, paths, chosen[0]), kind="document")
+        self.start(lambda rep, paths: document.document(rep, paths, chosen[0], chosen[1]), kind="document")
 
     def ask_flash(self) -> None:
         from . import flash
