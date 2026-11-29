@@ -811,6 +811,14 @@ mit Rückseiten für Duplexdruck, zusammen ca. 5 MB). Die ZIPs mit allen Variant
 - Wie überall: laden nach `.tmp`, SHA256 prüfen, dann umbenennen; passt die Datei schon,
   wird nichts geladen. Welche Dateien vom Installer stammen, steht in `karten\.ms-sl-files` –
   nur diese werden bei einer neuen Kartenversion ersetzt bzw. gelöscht.
+- **Einzelkarten** (eine Karte je PDF, zum Ausdrucken einer einzelnen Übung): optional
+  `task_cards.archives` mit je URL, SHA256 und `folder`. training1_cards veröffentlicht dafür
+  ab dem nächsten Release `karten-test_AX-single.zip` (~24 MB, 566 PDFs) und
+  `karten-test_B-single.zip` (~17 MB, 417 PDFs); entpackt nach
+  `C:\ms\sl\karten\test_AX\single\Uebung_…_single.pdf`. Nur Einträge unter `<folder>/`,
+  Pfade nach außen werden abgelehnt. Eigene Ordner stehen als `<folder>/` in `.ms-sl-files`,
+  `<folder>\.ms-sl-archive` merkt sich die SHA256 (= aktuell); neu entpackt wird in einen
+  Nebenordner und dann getauscht. Ein fremder Ordner gleichen Namens bleibt unangetastet.
 - Die Karten hängen nicht an der Firmware und nicht am training1-Tag; eine neue
   Kartenversion braucht nur ein neues Manifest (Freigabe-Prüfung Punkt 8: jede Datei gehört
   zum Release `version`, SHA256 stimmt).
