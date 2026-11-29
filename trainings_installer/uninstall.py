@@ -192,8 +192,8 @@ def uninstall(rep: Reporter, paths: Paths | None = None, remove_projects: bool |
     if m.get("task_cards"):
         now.append(paths.root / m["task_cards"]["target"])
     now += [p for p in paths.tools.iterdir() if p != paths.python] if paths.tools.is_dir() else []
-    if remove_projects:
-        now.append(paths.prj)
+    if remove_projects:   # erzeugte PDFs gehören zu den Projekten: gleiche Entscheidung
+        now += [paths.prj, paths.root / "dokumentation"]
     for p in now:
         try:
             if p.exists():
@@ -203,6 +203,8 @@ def uninstall(rep: Reporter, paths: Paths | None = None, remove_projects: bool |
             rep.error(f"Nicht gelöscht: {p} ({e})")
     if not remove_projects:
         rep.skip(f"Projekte behalten: {paths.prj}")
+        if (paths.root / "dokumentation").is_dir():
+            rep.skip(f"Projekt-Dokumentation behalten: {paths.root / 'dokumentation'}")
 
     later = [paths.python, paths.tools, paths.installer, paths.logs]
     if not rep.report.ok:

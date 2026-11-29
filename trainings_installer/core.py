@@ -9,7 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import cards, cleanup, firmware, manifest, own_update, repos, shortcuts, tools, winsys
+from . import cards, cleanup, document, firmware, manifest, own_update, repos, shortcuts, tools, winsys
 from .download import DownloadError
 from .paths import Paths
 from .report import Reporter, log
@@ -76,7 +76,7 @@ def install(rep: Reporter, paths: Paths | None = None) -> bool:
         try:
             return fn(*args)
         except (tools.StepError, repos.GitError, firmware.FirmwareError, DownloadError,
-                OSError, RuntimeError) as e:
+                document.DocumentError, OSError, RuntimeError) as e:
             log.exception(title)
             rep.error(f"{title}: {e}")
             return None
@@ -112,6 +112,12 @@ def install(rep: Reporter, paths: Paths | None = None) -> bool:
 
     if "task_cards" in m:
         guarded("Aufgabenkarten", cards.install, paths, m, rep)
+
+    if "document_project" in m:
+        if paths.git_exe.is_file():
+            guarded("Projekt-Dokumentation", document.install, paths, m, rep)
+        else:
+            rep.error("Projekt-Dokumentation übersprungen: Git fehlt")
 
     guarded("Workspace-Liste", shortcuts.write_workspace_list, paths, m, rep)
     guarded("Verknüpfungen", shortcuts.apply, paths, m, rep)
@@ -179,6 +185,10 @@ def check(rep: Reporter, paths: Paths | None = None) -> bool:
         (rep.warn if bad else rep.skip)(
             f"Aufgabenkarten {m['task_cards']['version']}"
             + (f": fehlen bzw. veraltet: {', '.join(bad)}" if bad else ""))
+    if "document_project" in m and paths.git_exe.is_file():
+        bad = document.ready(paths, m)
+        (rep.warn if bad else rep.skip)(
+            "Projekt-Dokumentation" + (f": fehlt bzw. veraltet: {', '.join(bad)}" if bad else ""))
     from .report import current_logfile
     todo = cleanup.plan(paths, m, keep_log=current_logfile())
     if todo:

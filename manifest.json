@@ -45,6 +45,48 @@
       }
     ]
   },
+  "document_project": {
+    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/DocumentTheProject.git",
+    "ref": "v0.1",
+    "svg_tool": {
+      "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/IEC61499_FunctionBlock_SVG.git",
+      "ref": "v1.0.1"
+    },
+    "packages": [
+      {
+        "url": "https://files.pythonhosted.org/packages/4b/16/c6cdbdf7f3b92c43fdacc074202db46e4f85af1be7fb2fa3fc015167c8a8/charset_normalizer-3.5.3-cp315-cp315-win_amd64.whl",
+        "sha256": "2978c799237eb66619d8951d2ab7efd317414cb6682160e05614ce1c8b5c905f"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/bd/59/6b1daa3b94de8970e2a2787ba73616c2d0675d2f948ef4cad8bef7f21bc6/cssselect2-0.10.1-py3-none-any.whl",
+        "sha256": "25cc4494d55985d6a6da359be48da6ce98c28dcbafa2314c383ace3fc32ec868"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/e1/ca/f90b401c06098f8f7d50f6c2f278e26955b1ad148c05349b25ef412fc0d1/lxml-6.2.0-cp315-cp315-win_amd64.whl",
+        "sha256": "687b64e6debf1d045ea50e9c33260a487ddb36089390ed70e7d020bdc6bff016"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/44/05/fdb6a79aee10861165526b41b7b440e36ee1ff58613b2fbefe3acbf06d4f/pillow-13.0.0-cp315-cp315-win_amd64.whl",
+        "sha256": "d4737f50d23ddd11d6685faacbb9252887dde0bc7997127757247983d74399d6"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/27/bb/603afbaa72589bd9519bef5d631c099407a6853465814e6a22b77a7b12d3/reportlab-5.1.2-py3-none-any.whl",
+        "sha256": "8ec602de18aff4db94f3b5846f877e66edbcb42969c4100b2ae5dd69a7f3e84e"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/00/2d/8129b09b8f5790bc1f01696a8d34ebb5b2abfb47c2d37edd704aff4563ae/svglib-2.5.0-py3-none-any.whl",
+        "sha256": "778a111c63100504c0b10381efdd999bf140cf96585c51714d407813ae1d54c5"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl",
+        "sha256": "3415ba0f5839c062696996998176c4a3751d18b7edaaeeb658c9ce21ec150661"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/77/c6/040cbc72480d789a5f40d63fb484d3106554c4dfa2d2b70ad5022057750f/webencodings-0.6.1-py3-none-any.whl",
+        "sha256": "7fab6269c8bf237c657876b52058ccb182e861518d1c695c1a9aaa8c1c105d5b"
+      }
+    ]
+  },
   "repos": {
     "4diac_training1": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_training1.git",

@@ -26,6 +26,8 @@ install.cmd --update [REPO] Trainings und eigene Projekte aktualisieren (geände
                             bzw. eigene Dateien bleiben, Sicherungs-Branch)
 install.cmd --new-project Maehwerk   neues eigenes Projekt (Kopie der leeren Vorlage)
 Neues Projekt.cmd           dasselbe per Doppelklick, fragt nur nach dem Namen
+install.cmd --document 4diac_training1/test_B   PDF-Dokumentation nach C:\ms\sl\dokumentation
+install.cmd --document      Liste der Projekte
 install.cmd --cleanup       alte Downloads und Logs > 90 Tage löschen (Sicherungen bleiben)
 install.cmd --uninstall     alles entfernen; prj nur ohne Schülerarbeit
 install.cmd --uninstall --mit-projekten   auch prj samt Schülerarbeit löschen
@@ -49,7 +51,9 @@ python tools/check_manifest.py --full   # zusätzlich Git, Python, IDE laden und
 Geprüft wird: alle Repos öffentlich und mit dem Tag aus dem Manifest, alle auf dem Tag
 von `4diac_training1`, `.lib` in jedem Repo inhaltsgleich mit training1, `firmware.json`
 (SHA256, Tag, Build, alle `.bin` am Release), `tool_shortcuts`-Skripte im Tag, alle URLs,
-Aufgabenkarten (gehören zum Release `task_cards.version`, SHA256).
+Aufgabenkarten (gehören zum Release `task_cards.version`, SHA256), Projekt-Dokumentation
+(Tags von DocumentTheProject und IEC61499_FunctionBlock_SVG, Wheels passend zur
+Python-Version, mit `--full` deren SHA256).
 Hängt der `.lib`-Sync eines Repos, bleibt die Prüfung rot – dann erst den Sync-PR mergen
 oder das Repo vorübergehend aus dem Manifest nehmen. In CI läuft die Prüfung bei jeder
 Änderung an `manifest.json` (`.github/workflows/manifest-check.yml`).
