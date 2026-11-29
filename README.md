@@ -26,8 +26,10 @@ Danach liegen auf dem Desktop:
 | „4diac Projekte“ | Ordner mit allen Trainings |
 | „4diac Aufgabenkarten“ | Aufgabenkarten zu Training 1 als PDF zum Drucken |
 | „logiBUS ELF-Verwaltung“ | ELF-Bibliotheken auf das Gerät bringen |
+| „4diac Trainings-Installer“ | der Installer selbst (liegt jetzt unter `C:\ms\sl\installer`) |
 
-Später startest du den Installer über das Startmenü („4diac Trainings-Installer“). Damit
+Den entpackten Ordner in „Downloads“ kannst du danach löschen. Später startest du den
+Installer über die Verknüpfung „4diac Trainings-Installer“ (Desktop oder Startmenü). Damit
 geht dann:
 - **Trainings aktualisieren** – neuer Stand, deine geänderten Übungen bleiben gesichert
 - **Neues Projekt** – eigenes Projekt aus der leeren Vorlage, z. B. `Maehwerk`

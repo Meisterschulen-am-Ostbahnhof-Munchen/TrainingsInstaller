@@ -18,7 +18,9 @@ So geht's
      - „4diac – Training 1“ usw.   (IDE direkt mit dem jeweiligen Training)
      - „logiBUS ELF-Verwaltung“
      - „4diac Aufgabenkarten“       (Karten zu Training 1 als PDF zum Drucken)
-   Im Startmenü zusätzlich „4diac Trainings-Installer“ für spätere Läufe.
+     - „4diac Trainings-Installer“  (für spätere Läufe, auch im Startmenü)
+5. Der Installer hat sich nach C:\ms\sl\installer kopiert – den entpackten
+   Ordner in „Downloads“ kannst du löschen.
 
 Eigenes neues Projekt
 ---------------------

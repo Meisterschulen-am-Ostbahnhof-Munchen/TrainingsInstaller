@@ -1121,9 +1121,11 @@ entpacken → `install.cmd` doppelklicken. Auf dem **USB-Stick** liegt dasselbe 
 derselbe entpackte Ordner – kein Sonderweg. **Kein Einzeiler** (`irm … | iex` führt Code
 ungeprüft aus dem Netz aus).
 
-Beim ersten Start **kopiert sich der Installer nach `C:\ms\sl\installer\`** und legt im
-Startmenü die Verknüpfung **„4diac Trainings-Installer“** (GUI) an. Danach braucht man das
-heruntergeladene ZIP nicht mehr; Update, Neues Projekt usw. laufen über diese
+Beim ersten Start **kopiert sich der Installer nach `C:\ms\sl\installer\`** und legt auf
+dem Desktop und im Startmenü die Verknüpfung **„4diac Trainings-Installer“** (GUI) an
+(anfangs nur Startmenü – dort fand man ihn nicht und startete wieder aus „Downloads“).
+Danach braucht man das heruntergeladene ZIP nicht mehr, die Fertig-Meldung sagt, dass der
+entpackte Ordner gelöscht werden kann; Update, Neues Projekt usw. laufen über diese
 Verknüpfung.
 
 ⚠ Zu testen: Dateien aus einem heruntergeladenen ZIP tragen die Internet-Markierung
