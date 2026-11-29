@@ -39,19 +39,21 @@ class FlashError(Exception):
 @dataclass(frozen=True)
 class Port:
     name: str      # COM5
-    device: str    # \Device\USBSER000
+    device: str    # \Device\USBSER000 (mit Hersteller-Treiber z. B. \Device\Serial2)
+    usb: str = ""  # Gerätename aus Enum\USB, z. B. „USB-Enhanced-SERIAL CH343 (COM10)“
 
     @property
     def kind(self) -> str:
         d = self.device.lower()
-        if "usbser" in d:
+        if self.usb or "usbser" in d:
             return "USB"
         if "silab" in d or "ch34" in d or "ch91" in d or "ftdi" in d or "vcp" in d or "prolific" in d:
             return "USB-UART-Brücke"
         return ""
 
     def label(self) -> str:
-        return f"{self.name} ({self.kind})" if self.kind else self.name
+        desc = re.sub(r"\s*\(COM\d+\)$", "", self.usb) or self.kind
+        return f"{self.name} ({desc})" if desc else self.name
 
 
 def chip_for(target: str) -> str:
@@ -78,11 +80,53 @@ def check_revision(target: str, chip: str, revision: tuple[int, int] | None) -> 
     return None
 
 
+def _usb_names() -> dict[str, str]:
+    """COMx → Gerätename aller USB-Geräte mit seriellem Port (Enum\\USB, ohne Admin lesbar).
+    Enthält auch abgesteckte Geräte – daher nur zusammen mit SERIALCOMM verwenden."""
+    import winreg
+    out: dict[str, str] = {}
+    try:
+        root = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Enum\USB")
+    except OSError:
+        return out
+    with root:
+        for dev in _subkeys(root):
+            try:
+                with winreg.OpenKey(root, dev) as d:
+                    for inst in _subkeys(d):
+                        try:
+                            with winreg.OpenKey(d, inst + r"\Device Parameters") as pk:
+                                port = str(winreg.QueryValueEx(pk, "PortName")[0])
+                        except OSError:
+                            continue
+                        try:
+                            with winreg.OpenKey(d, inst) as ik:
+                                name = str(winreg.QueryValueEx(ik, "FriendlyName")[0])
+                        except OSError:
+                            name = dev
+                        out[port] = name
+            except OSError:
+                continue
+    return out
+
+
+def _subkeys(key) -> list[str]:
+    import winreg
+    out, i = [], 0
+    while True:
+        try:
+            out.append(winreg.EnumKey(key, i))
+        except OSError:
+            return out
+        i += 1
+
+
 def ports() -> list[Port]:
-    """Serielle Schnittstellen laut Registry (ohne Bluetooth)."""
+    """Serielle Schnittstellen laut Registry (ohne Bluetooth), USB-Geräte mit Namen."""
     if sys.platform != "win32":
         return []
     import winreg
+    usb = _usb_names()
     out = []
     try:
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DEVICEMAP\SERIALCOMM") as k:
@@ -94,7 +138,7 @@ def ports() -> list[Port]:
                     break
                 i += 1
                 if "bthmodem" not in device.lower():
-                    out.append(Port(str(name), device))
+                    out.append(Port(str(name), device, usb.get(str(name), "")))
     except OSError:
         return []
     return sorted(out, key=lambda p: (len(p.name), p.name))
