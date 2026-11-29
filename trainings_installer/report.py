@@ -67,7 +67,7 @@ class Reporter:
 
     def __init__(self,
                  on_message: Callable[[str, str], None] | None = None,
-                 on_progress: Callable[[int, int], None] | None = None) -> None:
+                 on_progress: Callable[[int, int, str, str], None] | None = None) -> None:
         self.report = Report()
         self._on_message = on_message
         self._on_progress = on_progress
@@ -99,6 +99,7 @@ class Reporter:
         self.report.errors.append(msg)
         self._emit("error", f"FEHLER: {msg}")
 
-    def progress(self, done: int, total: int) -> None:
+    def progress(self, done: int, total: int, label: str = "", unit: str = "bytes") -> None:
+        """unit "bytes" (Download) oder "files" (Entpacken, Firmware-Dateien)."""
         if self._on_progress:
-            self._on_progress(done, total)
+            self._on_progress(done, total, label, unit)

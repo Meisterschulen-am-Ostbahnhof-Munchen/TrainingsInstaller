@@ -61,7 +61,7 @@ def prepare(paths: Paths, m: dict, rep: Reporter) -> tuple[Path, dict] | None:
     rep.info(f"Lade Firmware {build} ({len(data['targets'])} Targets, {len(files)} Dateien) …")
     for i, (target, f) in enumerate(files, 1):
         fetch(f"{base}/{f['file']}", neu / target / f["file"], f["sha256"])
-        rep.progress(i, len(files))
+        rep.progress(i, len(files), f"Firmware {build}", unit="files")
     shutil.copy2(json_file, neu / MARKER)
     return neu, data
 

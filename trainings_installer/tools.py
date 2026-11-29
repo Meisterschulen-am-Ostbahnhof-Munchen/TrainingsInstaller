@@ -119,7 +119,7 @@ def install_ide(paths: Paths, m: dict, rep: Reporter, workspaces: list[Path]) ->
         for i, member in enumerate(members, 1):
             z.extract(member, stage)
             if i % 200 == 0 or i == len(members):
-                rep.progress(i, len(members))
+                rep.progress(i, len(members), "4diac IDE entpacken", unit="files")
     if not (stage / "4diac-ide" / "4diac-ide.exe").is_file():
         _rmtree(stage)
         raise StepError("ZIP enthält kein 4diac-ide/4diac-ide.exe")

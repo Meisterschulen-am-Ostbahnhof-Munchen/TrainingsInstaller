@@ -13,10 +13,12 @@ from pathlib import Path
 from tkinter import messagebox, simpledialog, ttk
 
 from . import core
+from .activity import STALL, Activity
 from .paths import Paths
 from .report import Reporter, setup_logging
 
 GREEN, GREEN_DARK = "#2e7d32", "#1b5e20"
+CHART_W, CHART_H = 240, 34
 COLORS = {"error": "#b00020", "warning": "#8a5300", "done": "#1b5e20", "step": "#0d47a1"}
 
 
@@ -63,7 +65,19 @@ class App:
             b.pack(side="left", padx=(0, 6))
 
         self.progress = ttk.Progressbar(root, mode="determinate")
-        self.progress.pack(fill="x", padx=10, pady=8)
+        self.progress.pack(fill="x", padx=10, pady=(8, 2))
+
+        # Aktivität: Zähler (MB, Tempo, Restzeit) und Live-Diagramm des Durchsatzes
+        act = ttk.Frame(root, padding=(10, 0, 10, 6))
+        act.pack(fill="x")
+        self.activity = Activity()
+        # Diagramm zuerst packen, sonst nimmt ihm ein langer Text den Platz weg
+        self.chart = tk.Canvas(act, width=CHART_W, height=CHART_H, bg="white",
+                               highlightthickness=1, highlightbackground="#bdbdbd")
+        self.chart.pack(side="right")
+        self.act_label = ttk.Label(act, text="", font=("Consolas", 9))
+        self.act_label.pack(side="left", anchor="s")
+        self.pulse = 0
 
         frame = ttk.Frame(root, padding=(10, 0, 10, 10))
         frame.pack(fill="both", expand=True)
@@ -81,6 +95,7 @@ class App:
                                "klicken.\nDas lädt rund 0,5 GB und dauert ein paar Minuten.")
         root.protocol("WM_DELETE_WINDOW", self.on_close)
         root.after(100, self.poll)
+        root.after(250, self.tick)
         threading.Thread(target=self.check_self_update, daemon=True).start()
 
     def check_self_update(self) -> None:
@@ -240,7 +255,7 @@ class App:
         self.main_button.configure(bg="#9e9e9e")   # grau, solange ein Lauf arbeitet
         self.progress.configure(value=0)
         rep = Reporter(on_message=lambda lvl, m: self.q.put(("msg", lvl, m)),
-                       on_progress=lambda d, t: self.q.put(("progress", d, t)))
+                       on_progress=lambda d, t, lbl, u: self.q.put(("progress", d, t, lbl, u)))
 
         def run() -> None:
             try:
@@ -259,10 +274,13 @@ class App:
                 item = self.q.get_nowait()
                 if item[0] == "msg":
                     self.write(item[1], item[2])
+                    if item[1] == "step":   # neuer Schritt: alte Anzeige weg
+                        self.activity.stop()
                 elif item[0] == "progress":
-                    done, total = item[1], item[2]
+                    done, total, label, unit = item[1:]
                     if total:
                         self.progress.configure(maximum=total, value=done)
+                    self.activity.update(done, total, label, unit)
                 elif item[0] == "update":
                     self.offer_self_update(item[1])
                 elif item[0] == "finished":
@@ -271,7 +289,38 @@ class App:
             pass
         self.root.after(100, self.poll)
 
+    def tick(self) -> None:
+        """Alle 250 ms neu zeichnen – auch ohne neue Daten, damit ein Stillstand sichtbar wird."""
+        try:
+            self.draw_activity()
+        finally:
+            self.root.after(250, self.tick)
+
+    def draw_activity(self) -> None:
+        c = self.chart
+        c.delete("all")
+        if not self.activity.active:
+            self.act_label.configure(text="")
+            return
+        stalled = self.activity.stalled() >= STALL
+        self.act_label.configure(text=self.activity.text(),
+                                 foreground=COLORS["warning"] if stalled else "")
+        bars = self.activity.bars()
+        w = CHART_W - 14   # rechts Platz für den Puls-Punkt
+        step = w / len(bars)
+        for i, h in enumerate(bars):
+            if h > 0:
+                x = i * step
+                c.create_rectangle(x, CHART_H - 1 - h * (CHART_H - 4), x + max(step - 0.5, 1),
+                                   CHART_H - 1, fill=GREEN, width=0)
+        # Puls: blinkt, solange Daten kommen; steht still und wird orange, wenn nichts kommt
+        self.pulse = (self.pulse + 1) % 4
+        color = COLORS["warning"] if stalled else (GREEN if self.pulse < 2 else "#a5d6a7")
+        c.create_line(w + 1, 0, w + 1, CHART_H, fill="#e0e0e0")
+        c.create_oval(w + 4, CHART_H / 2 - 4, w + 12, CHART_H / 2 + 4, fill=color, width=0)
+
     def finished(self, ok: bool, summary: str, kind: str = "") -> None:
+        self.activity.stop()
         for b in self.buttons:
             b.configure(state="normal")
         self.main_button.configure(bg=GREEN)

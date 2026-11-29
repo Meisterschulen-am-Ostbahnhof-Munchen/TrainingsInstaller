@@ -30,7 +30,7 @@ def sha256_file(path: Path) -> str:
 
 
 def fetch(url: str, dest: Path, sha256: str,
-          progress: Callable[[int, int], None] | None = None) -> bool:
+          progress: Callable[[int, int, str], None] | None = None) -> bool:
     """Lädt url nach dest. Gibt False zurück, wenn dest schon passte (Cache)."""
     sha256 = sha256.lower()
     if dest.is_file() and sha256_file(dest) == sha256:
@@ -48,7 +48,7 @@ def fetch(url: str, dest: Path, sha256: str,
                 h.update(block)
                 done += len(block)
                 if progress:
-                    progress(done, total)
+                    progress(done, total, dest.name)
     except OSError as e:
         tmp.unlink(missing_ok=True)
         if isinstance(getattr(e, "reason", e), ssl.SSLCertVerificationError):

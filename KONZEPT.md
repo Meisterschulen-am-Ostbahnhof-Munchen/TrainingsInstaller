@@ -890,6 +890,11 @@ Daher zweistufig:
   *Trainings aktualisieren*, *Neues Projekt* (mit Namensfeld) und *Deinstallieren*,
   Fortschrittsbalken, Bericht. Der Kern läuft in einem eigenen Thread, damit das Fenster
   während der Downloads nicht einfriert; Meldungen gehen über eine Queue an die GUI.
+  Unter dem Balken eine **Aktivitätsanzeige** (`activity`): Zähler „Datei: 32 / 311 MB ·
+  1,2 MB/s · noch ca. 4 min“ und ein Live-Diagramm des Durchsatzes (ein Balken je 0,5 s,
+  die letzten 30 s) mit blinkendem Punkt. Kommen 5 s keine Daten, wird die Anzeige orange
+  („wartet auf Daten (12 s)“) – so sieht man im langsamen Schulnetz, ob es nur langsam
+  ist oder hängt (nach 60 s ohne Daten bricht der Download mit Fehler ab).
   Gerade beim Update zeigt die GUI „IDE bitte schließen“ und die gesicherten `.SUB`.
 - **Konsole** (`cli`, headless) – dieselben Funktionen ohne Fenster. Für das
   Lehrer-Notebook, für Tests auf einem frischen Benutzerkonto und für automatische Tests.
