@@ -67,7 +67,7 @@ def plan(paths: Paths, m: dict, rep: Reporter | None = None) -> list[Shortcut]:
     out.append(Shortcut(
         INSTALLER_SHORTCUT, "powershell.exe",
         f'-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{paths.installer / "install.ps1"}"',
-        str(paths.installer), desktop=False))
+        str(paths.installer), description="Installieren, Trainings aktualisieren, Neues Projekt …"))
     return out
 
 

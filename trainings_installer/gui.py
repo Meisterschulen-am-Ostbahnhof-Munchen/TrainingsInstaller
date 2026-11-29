@@ -342,7 +342,10 @@ class App:
             return
         if ok:
             messagebox.showinfo("Fertig", self.done_text
-                                or "Fertig.\n\nDie 4diac-Verknüpfungen liegen auf dem Desktop.")
+                                or "Fertig.\n\nDie 4diac-Verknüpfungen liegen auf dem Desktop.\n\n"
+                                   f"Der Installer selbst liegt jetzt unter {self.paths.installer} "
+                                   "(Verknüpfung „4diac Trainings-Installer“ auf dem Desktop). "
+                                   "Den entpackten Ordner in „Downloads“ kannst du löschen.")
         else:
             messagebox.showerror("Fehler", f"Es gab Fehler – Details oben und im Log:\n{self.logfile}")
         if kind == "uninstall":
