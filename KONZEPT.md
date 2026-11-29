@@ -876,10 +876,12 @@ GUI-Knopf **„Firmware aufspielen“** bzw. `--flash <Target> [--port COMx]`
 - Fortschritt (`Writing at … bytes`) geht in Balken und Aktivitätsanzeige, alle anderen
   Zeilen ins Log. Klappt die Verbindung nicht: Hinweis auf Datenkabel, belegten Port bzw.
   BOOT-Taste.
-- Boards mit USB-UART-Brücke (z. B. NodeISO20 mit CH343, `ESP32S31_Trainer20` über das
-  CoreBoard) brauchen unter Windows evtl. einen Treiber (Admin), falls der Windows-eigene
-  `usbser` die Brücke nicht übernimmt – auf einem Schul-PC prüfen. Offen: Brückenchip des
-  Trainer20.
+- Boards mit USB-UART-Brücke: NodeISO20 mit **CH343** (WCH, VID 1A86 PID 55D3),
+  `ESP32S31_Trainer20` mit **CP210x** (Silicon Labs, VID 10C4 PID EA60, getestet
+  2026-11-29: `COM7`, `chip-id` → ESP32-S31 Rev. v0.0). CH343 übernimmt meist der
+  Windows-eigene `usbser`; CP210x braucht den Silabs-Treiber, den Windows Update beim
+  Anstecken normalerweise selbst holt. Ob das auf den Schul-PCs ohne Admin klappt, auf einem
+  Schul-PC prüfen.
 - Danach gehen Updates auch übers Netz (OTA, `Application_<Target>.bin`) über die
   Weboberfläche des Knotens; das macht der Installer nicht.
 
