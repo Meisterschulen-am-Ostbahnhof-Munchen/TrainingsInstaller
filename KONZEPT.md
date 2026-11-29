@@ -78,6 +78,15 @@ Installiert bzw. eingerichtet werden:
   (Windows PowerShell 5.1 nutzt sonst ggf. veraltete TLS-Versionen) und
   `$ProgressPreference = 'SilentlyContinue'` (die Fortschrittsanzeige von 5.1 macht
   große Downloads um ein Vielfaches langsamer).
+- **Zertifikate über Windows prüfen (entschieden 2026-11-29):** Im ersten Test am
+  Lehrer-PC scheiterte jeder Python-Download mit `CERTIFICATE_VERIFY_FAILED`, obwohl der
+  Bootstrap (PowerShell) Python von derselben Art Adresse laden konnte. Python prüft TLS mit
+  OpenSSL und kennt nicht alles, dem Windows vertraut (Netze mit HTTPS-Prüfung, per
+  Gruppenrichtlinie verteilte Stammzertifikate, nachzuladende Zwischenzertifikate). Deshalb
+  liefert der Installer [truststore](https://pypi.org/project/truststore/) mit
+  (`trainings_installer/_vendor`, unverändert, MIT) und aktiviert es als Erstes: Windows prüft
+  die Zertifikate – wie Browser, PowerShell, pip und Git (`http.sslBackend schannel`, 2.3).
+  Die Prüfung bleibt an; ungültige Zertifikate werden weiter abgelehnt.
 - **Entpacken:** ZIPs mit dem in Windows 10/11 enthaltenen `tar.exe`
   (`tar -xf <zip> -C <ziel>`), nicht mit `Expand-Archive` – das ist in PowerShell 5.1
   bei Tausenden Dateien (IDE: rund 3 900, Python: rund 2 300) sehr langsam.

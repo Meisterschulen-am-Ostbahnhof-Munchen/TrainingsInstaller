@@ -48,7 +48,8 @@ def plan(paths: Paths, m: dict, rep: Reporter | None = None) -> list[Shortcut]:
         for t in e.get("tool_shortcuts", []):
             script = repos.repo_dir(paths, name) / t["script"]
             if not script.is_file():
-                if rep:
+                # noch nicht geklont: kein Hinweis (der Klon-Fehler steht schon im Bericht)
+                if rep and (repos.repo_dir(paths, name) / ".git").exists():
                     rep.warn(f"Verknüpfung „{t['name']}“ fehlt: {t['script']} ist im Tag "
                              f"{e['ref']} nicht enthalten")
                 continue

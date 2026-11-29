@@ -62,6 +62,9 @@ def install(rep: Reporter, paths: Paths | None = None) -> bool:
     paths = paths or Paths.default()
     paths.ensure()
     rep.info(f"Trainings-Installer {installer_version()}")
+    from . import trust
+    log.info("HTTPS-Zertifikate: %s", "Windows-Zertifikatspeicher (truststore)" if trust.active
+             else "Python/OpenSSL")
     rep.step("Umgebung prüfen")
     if not check_environment(paths, rep):
         return False
