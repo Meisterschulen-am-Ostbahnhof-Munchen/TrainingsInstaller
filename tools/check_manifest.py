@@ -251,6 +251,22 @@ def main() -> int:
             except urllib.error.URLError as ex:
                 fail(f"{name}: nicht erreichbar ({ex})")
 
+    if "esptool" in m:
+        e = m["esptool"]
+        print(f"10. esptool {e['version']} (Firmware aufspielen)")
+        if f"/download/v{e['version']}/" not in e["url"]:
+            fail(f"esptool: URL passt nicht zur Version {e['version']}")
+        try:
+            if args.full:
+                sha, _ = sha256_url(e["url"])
+                (ok if sha == e["sha256"] else fail)(
+                    "esptool: SHA256" + ("" if sha == e["sha256"] else f" {sha[:12]}… ≠ Manifest"))
+            else:
+                with http(e["url"], method="HEAD"):
+                    ok("esptool: erreichbar (SHA256 nur mit --full)")
+        except urllib.error.URLError as ex:
+            fail(f"esptool: {e['url']} nicht erreichbar ({ex})")
+
     return report(errors)
 
 

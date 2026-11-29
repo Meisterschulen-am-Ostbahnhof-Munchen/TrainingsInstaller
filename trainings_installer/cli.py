@@ -25,6 +25,9 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--document", nargs="?", const="", metavar="PROJEKT",
                    help=r"PDF-Dokumentation eines Projekts nach C:\ms\sl\dokumentation "
                         "(Ordner, Repo/Projekt oder Projektname; ohne Angabe: Liste der Projekte)")
+    g.add_argument("--flash", nargs="?", const="", metavar="TARGET",
+                   help="Firmware per USB aufspielen (ohne TARGET: Targets und Ports auflisten)")
+    p.add_argument("--port", metavar="COMx", help="mit --flash: serielle Schnittstelle (sonst automatisch)")
     g.add_argument("--cleanup", action="store_true", help="alte Downloads und Logs älter als 90 Tage löschen (Sicherungen bleiben)")
     g.add_argument("--uninstall", action="store_true", help=r"alles entfernen; C:\ms\sl\prj nur, wenn dort keine Schülerarbeit liegt")
     g.add_argument("--self-update", action="store_true", help="Installer auf die neueste Version aktualisieren (GitHub-Release, SHA256 geprüft)")
@@ -38,6 +41,9 @@ def main(argv: list[str]) -> int:
     args = build_parser().parse_args(argv)
     if args.mit_projekten and not args.uninstall:
         print("--mit-projekten gibt es nur zusammen mit --uninstall.")
+        return 2
+    if args.port and args.flash is None:
+        print("--port gibt es nur zusammen mit --flash.")
         return 2
     if args.gui:
         from . import gui
@@ -80,6 +86,15 @@ def main(argv: list[str]) -> int:
                 print(f"  {label}")
             return 2
         ok = document.document(rep, paths, args.document)
+    elif args.flash is not None:
+        from . import flash
+        if not args.flash:
+            print("Targets (Aufruf z. B.: install.cmd --flash ESP32P4_NodeISO20_V3 [--port COM5]):")
+            for t in flash.targets(paths):
+                print(f"  {t}")
+            print("Schnittstellen: " + (", ".join(p.label() for p in flash.ports()) or "keine"))
+            return 2
+        ok = flash.flash(rep, paths, args.flash, args.port)
     elif args.cleanup:
         from . import cleanup
         ok = cleanup.cleanup(rep, paths)

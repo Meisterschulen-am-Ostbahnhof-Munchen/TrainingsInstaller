@@ -845,6 +845,46 @@ Inhaltsverzeichnis, Netzwerk- und Schnittstellenblätter mit Querverweisen). Es 
   fehlen `vt-render` und die ISO-Designer-Pools auf den Schülerrechnern.
 - `--uninstall`: `dokumentation\` folgt der Entscheidung für `prj\` (behalten bzw. löschen).
 
+### 2.10 Firmware aufspielen (entschieden 2026-11-29)
+
+Der Installer legt die Firmware nur ab (2.7). Aufgespielt wird sie **nur auf Knopfdruck**:
+GUI-Knopf **„Firmware aufspielen“** bzw. `--flash <Target> [--port COMx]`
+(`--flash` ohne Target listet Targets und Schnittstellen). Umsetzung (`flash.py`) wie
+`flash.sh` aus dem Firmware-Build (Auskunft training1):
+
+- **esptool**: offizielles Windows-Release von Espressif (`esptool-v<x>-windows-amd64.zip`,
+  ~65 MB) im Manifest (`esptool`: version, url, sha256). Geladen wird es erst beim **ersten
+  Aufspielen**, nicht bei jeder Installation; nach `tools\esptool\` kommt nur `esptool.exe`.
+  Keine Python-Wheels: esptool gibt es nur als Quellpaket, seine Abhängigkeiten sind teils
+  kompiliert. Die Manifest-Prüfung (Abschnitt 10) prüft URL und SHA256; esptool muss
+  `esp32s31` kennen (ESP-IDF 6.0.x).
+- **Chip** aus dem Target-Namen: `ESP32P4_*` → `esp32p4`, `ESP32S31_*` → `esp32s31`,
+  sonst `esp32s3`. **Immer** `merged-flash_<Target>.bin` an **0x0** (enthält Bootloader –
+  beim P4 an 0x2000 –, Partitionstabelle und App), 921600 Baud, sonst esptool-Standards.
+- **Vorher** `esptool --chip <chip> -p <Port> chip-id`: Chip-Typ und Revision lesen. Beim
+  **ESP32-P4** gilt: Target `*_V3` nur ab Revision v3, das Target ohne `_V3` nur darunter –
+  sonst verweigert der Bootloader den Start. Passt es nicht, wird nichts geschrieben und die
+  Meldung nennt das richtige Target.
+- **COM-Port** aus der Registry (`HARDWARE\DEVICEMAP\SERIALCOMM`, ohne Admin lesbar), dazu
+  der Gerätename aus `SYSTEM\CurrentControlSet\Enum\USB` (`Device Parameters\PortName`):
+  Mit Hersteller-Treiber heißt z. B. eine CH343-Brücke `\Device\Serial2`, nicht `USBSER`.
+  USB-Geräte werden vorgewählt (Anzeige z. B. `COM10 (USB-Enhanced-SERIAL CH343)`),
+  eingebaute COM-Ports nicht. Mehrere USB-Geräte → Auswahl.
+- **Getestet** 2026-11-29 an einem ESP32-P4 Rev. v1.3 (NodeISO20, CH343-Brücke, COM10):
+  `chip-id` → `_V3` korrekt abgelehnt, `ESP32P4_NodeISO20` geschrieben (2,4 MB, 0x0–0x251fff,
+  ~20 s bei 921600 Baud, Hash geprüft), Fortschritt in der Aktivitätsanzeige.
+- Fortschritt (`Writing at … bytes`) geht in Balken und Aktivitätsanzeige, alle anderen
+  Zeilen ins Log. Klappt die Verbindung nicht: Hinweis auf Datenkabel, belegten Port bzw.
+  BOOT-Taste.
+- Boards mit USB-UART-Brücke: NodeISO20 mit **CH343** (WCH, VID 1A86 PID 55D3),
+  `ESP32S31_Trainer20` mit **CP210x** (Silicon Labs, VID 10C4 PID EA60, getestet
+  2026-11-29: `COM7`, `chip-id` → ESP32-S31 Rev. v0.0). CH343 übernimmt meist der
+  Windows-eigene `usbser`; CP210x braucht den Silabs-Treiber, den Windows Update beim
+  Anstecken normalerweise selbst holt. Ob das auf den Schul-PCs ohne Admin klappt, auf einem
+  Schul-PC prüfen.
+- Danach gehen Updates auch übers Netz (OTA, `Application_<Target>.bin`) über die
+  Weboberfläche des Knotens; das macht der Installer nicht.
+
 ## 3. Architektur (Vorschlag)
 
 ### 3.1 Henne-Ei-Problem
@@ -1268,6 +1308,8 @@ C:\ms\sl\
 - [x] Selbst-Update beim Start bzw. `--self-update` (siehe 3.3)
 - [x] `--document <Repo/Projekt>` – PDF-Dokumentation eines Projekts (siehe 2.9; GUI-Knopf
   „Dokumentieren“)
+- [x] `--flash <Target> [--port COMx]` – Firmware per USB aufspielen (siehe 2.10; GUI-Knopf
+  „Firmware aufspielen“)
 
 ## 6. Nicht-Ziele
 

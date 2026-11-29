@@ -46,6 +46,8 @@ def validate(m: dict) -> list[str]:
             p.append(f"'{key}.url' muss https:// sein")
         if key in TOOLS and not e.get("version"):
             p.append(f"'{key}.version' fehlt")
+    if "esptool" in m:   # optional (Firmware aufspielen, KONZEPT.md 2.10)
+        p += _validate_esptool(m["esptool"])
     if "task_cards" in m:   # fehlt = in Ordnung; vorhanden (auch null) = vollständig
         p += _validate_cards(m["task_cards"])
     if "document_project" in m:
@@ -71,6 +73,20 @@ def validate(m: dict) -> list[str]:
         p.append(f"genau ein Repo braucht 'template_for_new_projects' (gefunden: {templates})")
     if "4diac_training1" not in repos:
         p.append("'repos.4diac_training1' fehlt (Bezug für die Firmware)")
+    return p
+
+
+def _validate_esptool(e) -> list[str]:
+    if not isinstance(e, dict):
+        return ["'esptool' muss ein Objekt sein"]
+    p = [f"'esptool.{f}' fehlt" for f in ("version", "url", "sha256")
+         if not isinstance(e.get(f), str) or not e[f]]
+    if isinstance(e.get("sha256"), str) and not SHA_RE.match(e["sha256"]):
+        p.append("'esptool.sha256' ist keine SHA256 (64 Hex-Zeichen, klein)")
+    url = e.get("url")
+    if isinstance(url, str) and not (url.startswith("https://github.com/espressif/esptool/releases/download/")
+                                     and url.endswith("-windows-amd64.zip")):
+        p.append("'esptool.url' muss das Windows-Release von espressif/esptool sein")
     return p
 
 

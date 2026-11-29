@@ -34,7 +34,7 @@ class App:
         self.open_after: Path | None = None   # PDF, das nach „Dokumentieren“ geöffnet wird
 
         root.title("4diac Trainings-Installer")
-        root.geometry("880x520")
+        root.geometry("1000x540")
         root.minsize(560, 380)
 
         top = ttk.Frame(root, padding=10)
@@ -57,6 +57,7 @@ class App:
             ttk.Button(bar, text="Trainings aktualisieren", command=self.ask_update),
             ttk.Button(bar, text="Neues Projekt", command=self.ask_new_project),
             ttk.Button(bar, text="Dokumentieren", command=self.ask_document),
+            ttk.Button(bar, text="Firmware aufspielen", command=self.ask_flash),
             ttk.Button(bar, text="Aufräumen", command=self.ask_cleanup),
             ttk.Button(bar, text="Prüfen", command=lambda: self.start(core.check)),
             ttk.Button(bar, text="Deinstallieren", command=self.ask_uninstall),
@@ -307,6 +308,74 @@ class App:
             return
         self.open_after = document.pdf_path(self.paths, Path(chosen[0]))
         self.start(lambda rep, paths: document.document(rep, paths, chosen[0]), kind="document")
+
+    def ask_flash(self) -> None:
+        from . import flash
+        if self.worker and self.worker.is_alive():
+            return
+        found = flash.targets(self.paths)
+        if not found:
+            messagebox.showinfo("Firmware aufspielen", "Noch keine Firmware abgelegt – bitte zuerst "
+                                "„Installieren / Reparieren“.")
+            return
+        dlg = tk.Toplevel(self.root)
+        dlg.title("Firmware aufspielen")
+        dlg.transient(self.root)
+        dlg.grab_set()
+        ttk.Label(dlg, padding=(10, 10, 10, 4), justify="left", wraplength=460,
+                  text="Gerät per USB anstecken (Datenkabel) und das passende Target wählen. "
+                       "Beim ESP32-P4 prüft der Installer vorher die Chip-Revision "
+                       "(_V3 = Revision v3). Die bisherige Firmware wird überschrieben.").pack(anchor="w")
+        box = tk.Listbox(dlg, height=min(len(found), 14), width=40, exportselection=False)
+        for t in found:
+            box.insert("end", t)
+        box.pack(fill="both", expand=True, padx=10)
+        box.selection_set(0)
+        row1 = ttk.Frame(dlg, padding=(10, 8, 10, 0))
+        row1.pack(fill="x")
+        ttk.Label(row1, text="Schnittstelle:").pack(side="left")
+        port_var = tk.StringVar()
+        combo = ttk.Combobox(row1, textvariable=port_var, state="readonly", width=34)
+        combo.pack(side="left", padx=6)
+        labels: dict[str, str] = {}
+
+        def refresh() -> None:
+            labels.clear()
+            ps = flash.ports()
+            for p in ps:
+                labels[p.label()] = p.name
+            combo["values"] = list(labels) or ["kein Gerät gefunden"]
+            usb = [p for p in ps if p.kind] or ps
+            combo.set(usb[0].label() if usb else "kein Gerät gefunden")
+
+        ttk.Button(row1, text="Neu suchen", command=refresh).pack(side="left")
+        refresh()
+        chosen: list[tuple[str, str]] = []
+
+        def ok(_event=None) -> None:
+            sel = box.curselection()
+            port = labels.get(port_var.get())
+            if not port:
+                messagebox.showwarning("Firmware aufspielen", "Kein Gerät gefunden – USB-Kabel "
+                                       "anstecken und „Neu suchen“ klicken.", parent=dlg)
+                return
+            if sel:
+                chosen.append((found[sel[0]], port))
+            dlg.destroy()
+
+        box.bind("<Double-Button-1>", ok)
+        row = ttk.Frame(dlg, padding=10)
+        row.pack(fill="x")
+        ttk.Button(row, text="Aufspielen", command=ok).pack(side="right")
+        ttk.Button(row, text="Abbrechen", command=dlg.destroy).pack(side="right", padx=6)
+        self.root.wait_window(dlg)
+        if not chosen:
+            return
+        target, port = chosen[0]
+        self.start(lambda rep, paths: flash.flash(rep, paths, target, port),
+                   done_text=f"Firmware ({target}) ist aufgespielt, das Gerät startet neu.\n\n"
+                             "Weitere Updates gehen auch übers Netz (OTA) mit "
+                             f"Application_{target}.bin über die Weboberfläche des Geräts.")
 
     def start(self, fn, done_text: str = "", kind: str = "") -> None:
         """kind kommt mit der Fertig-Meldung zurück – Neustart/Schließen gilt nur für genau diesen Lauf."""

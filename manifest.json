@@ -30,6 +30,11 @@
     "sha256": "13c16149be70fe69002f951bb2ec14ce2af7ad1c14a65505b96c6a19f4915c42",
     "target": "firmware"
   },
+  "esptool": {
+    "version": "5.7.0",
+    "url": "https://github.com/espressif/esptool/releases/download/v5.7.0/esptool-v5.7.0-windows-amd64.zip",
+    "sha256": "c97911246149141eab535b3a6dd5367cd3c16ba17098bce27ac6af780708c9e9"
+  },
   "task_cards": {
     "version": "v0.4.2",
     "target": "karten",
