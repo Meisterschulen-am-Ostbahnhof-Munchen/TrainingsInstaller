@@ -16,6 +16,7 @@ from . import core
 from .paths import Paths
 from .report import Reporter, setup_logging
 
+GREEN, GREEN_DARK = "#2e7d32", "#1b5e20"
 COLORS = {"error": "#b00020", "warning": "#8a5300", "done": "#1b5e20", "step": "#0d47a1"}
 
 
@@ -42,8 +43,15 @@ class App:
 
         bar = ttk.Frame(root, padding=(10, 0))
         bar.pack(fill="x")
+        # Hauptknopf grün und fett: beim ersten Start muss klar sein, wo man klickt
+        # (ttk-Knöpfe lassen sich unter Windows nicht einfärben, daher tk.Button)
+        main = tk.Button(bar, text="Installieren / Reparieren", command=lambda: self.start(core.install),
+                         bg=GREEN, fg="white", activebackground=GREEN_DARK, activeforeground="white",
+                         disabledforeground="#eeeeee", font=("Segoe UI", 9, "bold"), relief="flat",
+                         padx=10, pady=2, cursor="hand2")
+        self.main_button = main
         self.buttons = [
-            ttk.Button(bar, text="Installieren / Reparieren", command=lambda: self.start(core.install)),
+            main,
             ttk.Button(bar, text="Trainings aktualisieren", command=self.ask_update),
             ttk.Button(bar, text="Neues Projekt", command=self.ask_new_project),
             ttk.Button(bar, text="Dokumentieren", command=self.ask_document),
@@ -68,6 +76,9 @@ class App:
             self.text.tag_configure(tag, foreground=color)
 
         self.write("info", f"Log: {self.logfile}")
+        if not self.paths.ide_exe.is_file():   # noch nichts installiert
+            self.write("done", "\nZum Installieren auf den grünen Knopf „Installieren / Reparieren“ "
+                               "klicken.\nDas lädt rund 0,5 GB und dauert ein paar Minuten.")
         root.protocol("WM_DELETE_WINDOW", self.on_close)
         root.after(100, self.poll)
         threading.Thread(target=self.check_self_update, daemon=True).start()
@@ -226,6 +237,7 @@ class App:
         self.done_text = done_text
         for b in self.buttons:
             b.configure(state="disabled")
+        self.main_button.configure(bg="#9e9e9e")   # grau, solange ein Lauf arbeitet
         self.progress.configure(value=0)
         rep = Reporter(on_message=lambda lvl, m: self.q.put(("msg", lvl, m)),
                        on_progress=lambda d, t: self.q.put(("progress", d, t)))
@@ -262,6 +274,7 @@ class App:
     def finished(self, ok: bool, summary: str, kind: str = "") -> None:
         for b in self.buttons:
             b.configure(state="normal")
+        self.main_button.configure(bg=GREEN)
         self.write("step", "\n" + summary)
         if kind == "self_update":
             if ok:
