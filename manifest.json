@@ -19,9 +19,9 @@
     ]
   },
   "fordiac_autoimport": {
-    "version": "1.0.0",
-    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-autoimport/releases/download/v1.0.0/de.meisterschulen.fordiac.ide.autoimport_1.0.0.jar",
-    "sha256": "afde6fd2fddef535492708c9f5e229e678fd1fa7108ff053937b8300c451ae51",
+    "version": "1.1.0",
+    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-autoimport/releases/download/v1.1.0/de.meisterschulen.fordiac.ide.autoimport_1.1.0.jar",
+    "sha256": "50f80748fd355dd3edc8c3af498671b96850163ad35d2d10f56897b1a00a5fbd",
     "target": "tools/4diac-ide/dropins"
   },
   "firmware": {

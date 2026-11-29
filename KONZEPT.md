@@ -335,10 +335,10 @@ Eigenes Repo mit eigenem Release-Zyklus:
 
 | | |
 |---|---|
-| Version  | **1.0.0** |
-| Datei    | `de.meisterschulen.fordiac.ide.autoimport_1.0.0.jar` (4 KB) |
-| URL      | <https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-autoimport/releases/download/v1.0.0/de.meisterschulen.fordiac.ide.autoimport_1.0.0.jar> |
-| SHA256   | `afde6fd2fddef535492708c9f5e229e678fd1fa7108ff053937b8300c451ae51` |
+| Version  | **1.1.0** |
+| Datei    | `de.meisterschulen.fordiac.ide.autoimport_1.1.0.jar` (8 KB) |
+| URL      | <https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-autoimport/releases/download/v1.1.0/de.meisterschulen.fordiac.ide.autoimport_1.1.0.jar> |
+| SHA256   | `50f80748fd355dd3edc8c3af498671b96850163ad35d2d10f56897b1a00a5fbd` |
 | Lizenz   | EPL-2.0 |
 
 > **Die Version ist festgedübelt**, bis wir sie manuell erhöhen.
@@ -353,6 +353,15 @@ Eigenes Repo mit eigenem Release-Zyklus:
 - Getestet am 2026-11-08 mit dem Milestone 2026-11-05_2214 und `4diac_training1`:
   `test_AX`, `test_B`, `test_VV` sind nach dem ersten Start ohne einen Klick da, mit
   Git-Anzeige `[4diac_training1 main]`. Messwerte siehe [HARDWARE-BEDARF.md](HARDWARE-BEDARF.md).
+- **Launch-Favoriten (ab 1.1.0):** Eclipse übernimmt `org.eclipse.debug.ui.favoriteGroups`
+  aus den geteilten `.launch`-Dateien nur beim Laden der Launch-Historie – und überspringt
+  das, solange `.metadata\.plugins\org.eclipse.debug.ui\launchConfigurationHistory.xml`
+  fehlt (frischer Workspace). Die Run-, Debug- und External-Tools-Dropdowns blieben leer.
+  Das Plugin legt die Datei vor dem Import mit leerem `<favorites/>` je öffentlicher
+  Launch-Gruppe an und lädt die Historie nach dem Import; Eclipse trägt die Favoriten dann
+  selbst ein. Getestet 2026-11-29 (EasyExampleCounter): 7 Favoriten (Run/Debug: Deploy,
+  External Tools: ElfManager/PreloadELF, Monitor), auch in einem von 1.0.0 importierten
+  Workspace; `.launch`-Dateien bleiben unverändert.
 - Vorgestellt in der 4diac-Community:
   <https://github.com/eclipse-4diac/4diac-ide/discussions/3164>
 
@@ -993,9 +1002,9 @@ noch nicht installiert. Der Python-Hauptinstaller liest dieselbe Datei mit `json
     "delete_after_extract": ["4diac-ide/typelibrary"]
   },
   "fordiac_autoimport": {
-    "version": "1.0.0",
-    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-autoimport/releases/download/v1.0.0/de.meisterschulen.fordiac.ide.autoimport_1.0.0.jar",
-    "sha256": "afde6fd2fddef535492708c9f5e229e678fd1fa7108ff053937b8300c451ae51",
+    "version": "1.1.0",
+    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-autoimport/releases/download/v1.1.0/de.meisterschulen.fordiac.ide.autoimport_1.1.0.jar",
+    "sha256": "50f80748fd355dd3edc8c3af498671b96850163ad35d2d10f56897b1a00a5fbd",
     "target": "tools/4diac-ide/dropins"
   },
   "firmware": {
@@ -1245,7 +1254,7 @@ C:\ms\sl\
 │   ├── IEC61499_FunctionBlock_SVG\ ← nur als Abhängigkeit von DocumentTheProject
 │   └── 4diac-ide\
 │       ├── dropins\
-│       │   └── de.meisterschulen.fordiac.ide.autoimport_1.0.0.jar
+│       │   └── de.meisterschulen.fordiac.ide.autoimport_1.1.0.jar
 │       └── ms-sl-customization.ini
 ├── prj\                  ← ein Ordner pro Trainings-Repo (git clone)
 │   ├── 4diac_training1\
