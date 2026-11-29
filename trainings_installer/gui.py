@@ -88,8 +88,18 @@ class App:
         self.text.pack(side="left", fill="both", expand=True)
         for tag, color in COLORS.items():
             self.text.tag_configure(tag, foreground=color)
+        self.text.tag_configure("link", foreground="#0d47a1", underline=True)
+        self.text.tag_configure("hint", foreground="#757575")
+        self.text.tag_bind("link", "<Button-1>", lambda e: self.show_logfile())
+        self.text.tag_bind("link", "<Enter>", lambda e: self.text.configure(cursor="hand2"))
+        self.text.tag_bind("link", "<Leave>", lambda e: self.text.configure(cursor=""))
+        self._log_menu()
 
-        self.write("info", f"Log: {self.logfile}")
+        self.text.configure(state="normal")   # „Log: …“ als Link: Klick öffnet den Log-Ordner
+        self.text.insert("end", "Log: ")
+        self.text.insert("end", str(self.logfile), "link")
+        self.text.insert("end", "  (anklicken öffnet den Ordner)\n", "hint")
+        self.text.configure(state="disabled")
         if not self.paths.ide_exe.is_file():   # noch nichts installiert
             self.write("done", "\nZum Installieren auf den grünen Knopf „Installieren / Reparieren“ "
                                "klicken.\nDas lädt rund 0,5 GB und dauert ein paar Minuten.")
@@ -97,6 +107,59 @@ class App:
         root.after(100, self.poll)
         root.after(250, self.tick)
         threading.Thread(target=self.check_self_update, daemon=True).start()
+
+    def _log_menu(self) -> None:
+        """Rechtsklick-Menü und Strg+A/Strg+C im Log-Fenster (zum Weitergeben an die Lehrkraft)."""
+        t = self.text
+        menu = tk.Menu(t, tearoff=0)
+        menu.add_command(label="Kopieren", accelerator="Strg+C", command=self.copy_selection)
+        menu.add_command(label="Alles auswählen", accelerator="Strg+A", command=self.select_all)
+        menu.add_separator()
+        menu.add_command(label="Alles kopieren", command=self.copy_all)
+        menu.add_command(label="Log-Datei öffnen", command=lambda: self.open_path(self.logfile))
+        menu.add_command(label="Log-Ordner öffnen", command=self.show_logfile)
+
+        def popup(e) -> str:
+            t.focus_set()
+            menu.entryconfigure(0, state="normal" if t.tag_ranges("sel") else "disabled")
+            menu.tk_popup(e.x_root, e.y_root)
+            return "break"
+
+        t.bind("<Button-3>", popup)
+        t.bind("<Button-1>", lambda e: t.focus_set(), add="+")   # Feld ist schreibgeschützt
+        for key in ("<Control-a>", "<Control-A>"):
+            t.bind(key, lambda e: self.select_all() or "break")
+        for key in ("<Control-c>", "<Control-C>"):
+            t.bind(key, lambda e: self.copy_selection() or "break")
+
+    def select_all(self) -> None:
+        self.text.tag_add("sel", "1.0", "end-1c")
+        self.text.focus_set()
+
+    def _to_clipboard(self, s: str) -> None:
+        self.root.clipboard_clear()
+        self.root.clipboard_append(s)
+
+    def copy_selection(self) -> None:
+        if self.text.tag_ranges("sel"):
+            self._to_clipboard(self.text.get("sel.first", "sel.last"))
+
+    def copy_all(self) -> None:
+        self._to_clipboard(self.text.get("1.0", "end-1c"))
+
+    def show_logfile(self) -> None:
+        """Log-Ordner im Explorer öffnen, die aktuelle Log-Datei ist markiert."""
+        import subprocess
+        try:
+            subprocess.Popen(["explorer", f"/select,{self.logfile}"])
+        except OSError:
+            self.open_path(self.logfile.parent)
+
+    def open_path(self, p: Path) -> None:
+        try:
+            os.startfile(p)
+        except OSError as e:
+            self.write("warning", f"Nicht geöffnet: {p}: {e}")
 
     def check_self_update(self) -> None:
         """Im Hintergrund: offline oder Fehler → einfach weiter (KONZEPT.md 3.3)."""
@@ -299,9 +362,11 @@ class App:
     def draw_activity(self) -> None:
         c = self.chart
         c.delete("all")
-        if not self.activity.active:
+        if not self.activity.active:   # nichts zu laden: kein leerer Kasten
             self.act_label.configure(text="")
+            c.configure(bg=self.root.cget("bg"), highlightbackground=self.root.cget("bg"))
             return
+        c.configure(bg="white", highlightbackground="#bdbdbd")
         stalled = self.activity.stalled() >= STALL
         self.act_label.configure(text=self.activity.text(),
                                  foreground=COLORS["warning"] if stalled else "")
