@@ -64,10 +64,10 @@
   },
   "document_project": {
     "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/DocumentTheProject.git",
-    "ref": "v0.2",
+    "ref": "v0.3",
     "svg_tool": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/IEC61499_FunctionBlock_SVG.git",
-      "ref": "v1.0.1"
+      "ref": "v1.1.0"
     },
     "packages": [
       {
