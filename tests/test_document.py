@@ -46,7 +46,7 @@ class WheelTest(unittest.TestCase):
         m["document_project"]["packages"][0]["url"] = "https://example.org/x-1-py3-none-any.whl"
         problems = manifest.validate(m)
         self.assertTrue(any("svg_tool.ref" in p for p in problems))
-        self.assertTrue(any("files.pythonhosted.org" in p for p in problems))
+        self.assertTrue(any(p.startswith("'document_project.packages[0].url' muss von") for p in problems))
         m["document_project"] = None
         self.assertTrue(any("document_project" in p for p in manifest.validate(m)))
         del m["document_project"]
