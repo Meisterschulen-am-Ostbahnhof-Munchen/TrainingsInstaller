@@ -36,23 +36,43 @@ def missing(paths: Paths, m: dict) -> list[str]:
     return out
 
 
+def _write_owned(d: Path, names: set[str]) -> None:
+    (d / FILES_LIST).write_text("".join(f"{n}\n" for n in sorted(names)), encoding="utf-8")
+
+
 def install(paths: Paths, m: dict, rep: Reporter) -> None:
     c = m["task_cards"]
     d = folder(paths, m)
+    owned = _owned(d)
+    wanted = {url_filename(e["url"]) for e in c["files"]}
     todo = missing(paths, m)
-    if not todo:
+    if not todo and owned == wanted:
         rep.skip(f"Aufgabenkarten {c['version']}")
         return
     d.mkdir(parents=True, exist_ok=True)
-    wanted = set()
+    changed = False
     for e in c["files"]:
         name = url_filename(e["url"])
-        wanted.add(name)
-        if name in todo:
-            rep.info(f"Lade {name} …")
-            fetch(e["url"], d / name, e["sha256"], rep.progress)
-    for old in sorted(_owned(d) - wanted):   # nur eigene Dateien einer älteren Version
+        f = d / name
+        if name not in todo:
+            owned.add(name)   # vorhanden und richtig (auch eine gleiche fremde Kopie)
+            continue
+        if f.exists() and name not in owned:
+            rep.warn(f"{f} gehört nicht zum Installer und wird nicht überschrieben – "
+                     "bitte umbenennen, dann erneut „Installieren / Reparieren“")
+            continue
+        rep.info(f"Lade {name} …")
+        fetch(e["url"], f, e["sha256"], rep.progress)
+        owned.add(name)
+        _write_owned(d, owned)   # sofort merken: auch bei Abbruch später noch als eigene erkennbar
+        changed = True
+    for old in sorted(owned - wanted):   # nur eigene Dateien einer älteren Version
         (d / old).unlink(missing_ok=True)
+        owned.discard(old)
         rep.info(f"Alte Karten gelöscht: {old}")
-    (d / FILES_LIST).write_text("\n".join(sorted(wanted)) + "\n", encoding="utf-8")
-    rep.done(f"Aufgabenkarten {c['version']} abgelegt in {d}")
+        changed = True
+    _write_owned(d, owned)
+    if changed:
+        rep.done(f"Aufgabenkarten {c['version']} abgelegt in {d}")
+    else:
+        rep.skip(f"Aufgabenkarten {c['version']}")

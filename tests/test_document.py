@@ -47,6 +47,8 @@ class WheelTest(unittest.TestCase):
         problems = manifest.validate(m)
         self.assertTrue(any("svg_tool.ref" in p for p in problems))
         self.assertTrue(any("files.pythonhosted.org" in p for p in problems))
+        m["document_project"] = None
+        self.assertTrue(any("document_project" in p for p in manifest.validate(m)))
         del m["document_project"]
         self.assertEqual(manifest.validate(m), [])
 

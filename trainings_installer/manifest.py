@@ -8,6 +8,7 @@ from urllib.parse import unquote, urlparse
 
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 TOOLS = ("git", "python", "fordiac_ide", "fordiac_autoimport")
+RESERVED_DIRS = {"prj", "tools", "firmware", "downloads", "logs", "installer", "dokumentation"}
 
 
 class ManifestError(Exception):
@@ -45,8 +46,10 @@ def validate(m: dict) -> list[str]:
             p.append(f"'{key}.url' muss https:// sein")
         if key in TOOLS and not e.get("version"):
             p.append(f"'{key}.version' fehlt")
-    p += _validate_cards(m.get("task_cards"))
-    p += _validate_document(m.get("document_project"), (m.get("python") or {}).get("version", ""))
+    if "task_cards" in m:   # fehlt = in Ordnung; vorhanden (auch null) = vollständig
+        p += _validate_cards(m["task_cards"])
+    if "document_project" in m:
+        p += _validate_document(m["document_project"], (m.get("python") or {}).get("version", ""))
     repos = m.get("repos")
     if not isinstance(repos, dict) or not repos:
         p.append("'repos' fehlt oder ist leer")
@@ -73,14 +76,15 @@ def validate(m: dict) -> list[str]:
 
 def _validate_cards(c) -> list[str]:
     """task_cards ist optional; wenn vorhanden, vollständig (KONZEPT.md 2.8)."""
-    if c is None:
-        return []
     if not isinstance(c, dict):
         return ["'task_cards' muss ein Objekt sein"]
     p = [f"'task_cards.{f}' fehlt" for f in ("version", "target", "shortcut")
          if not isinstance(c.get(f), str) or not c[f]]
     if isinstance(c.get("target"), str) and not re.match(r"^[A-Za-z0-9_-]+$", c["target"]):
         p.append("'task_cards.target' muss ein einfacher Ordnername sein")
+    elif isinstance(c.get("target"), str) and c["target"].lower() in RESERVED_DIRS:
+        # der Ordner wird bei --uninstall gelöscht – nie einen, den der Installer anders nutzt
+        p.append(f"'task_cards.target' darf nicht {c['target']!r} sein (Ordner des Installers)")
     files = c.get("files")
     if not isinstance(files, list) or not files:
         return p + ["'task_cards.files' fehlt oder ist leer"]
@@ -114,8 +118,6 @@ def wheel_fits(filename: str, python_version: str) -> bool:
 
 def _validate_document(d, python_version: str) -> list[str]:
     """document_project ist optional; wenn vorhanden, vollständig (KONZEPT.md 2.9)."""
-    if d is None:
-        return []
     if not isinstance(d, dict):
         return ["'document_project' muss ein Objekt sein"]
     p = []
