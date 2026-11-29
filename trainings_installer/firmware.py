@@ -1,4 +1,4 @@
-"""logiBUS-Firmware ablegen (KONZEPT.md 2.7). Der Installer flasht nicht.
+"""logiBUS-Firmware ablegen (KONZEPT.md 2.7). Aufspielen: flash.py (nur auf Knopfdruck).
 
 Neue Fassung erst nach firmware.neu laden und prüfen; getauscht wird nur, wenn alle
 Trainings-Repos auf dem passenden Tag stehen – nie neue Firmware mit alten ELFs.

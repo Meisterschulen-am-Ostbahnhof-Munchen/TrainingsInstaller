@@ -60,6 +60,8 @@ install.cmd --new-project Maehwerk   neues eigenes Projekt (Kopie der leeren Vor
 Neues Projekt.cmd           dasselbe per Doppelklick, fragt nur nach dem Namen
 install.cmd --document 4diac_training1/test_B   PDF-Dokumentation nach C:\ms\sl\dokumentation
 install.cmd --document      Liste der Projekte
+install.cmd --flash ESP32P4_NodeISO20_V3 [--port COM5]   Firmware per USB aufspielen
+install.cmd --flash         Liste der Targets und Schnittstellen
 install.cmd --cleanup       alte Downloads und Logs > 90 Tage löschen (Sicherungen bleiben)
 install.cmd --uninstall     alles entfernen; prj nur ohne Schülerarbeit
 install.cmd --uninstall --mit-projekten   auch prj samt Schülerarbeit löschen

@@ -33,6 +33,14 @@ Im Installer auf „Dokumentieren“ klicken und das Projekt auswählen. Das PDF
 C:\ms\sl\dokumentation und öffnet sich von selbst. Große Projekte brauchen gut
 eine Minute.
 
+Firmware aufspielen
+-------------------
+Gerät per USB anstecken (Datenkabel), im Installer auf „Firmware aufspielen“
+klicken, das passende Target wählen (z. B. ESP32P4_NodeISO20_V3) und
+„Aufspielen“. Beim ersten Mal lädt der Installer dafür esptool (rund 65 MB).
+Klappt die Verbindung nicht: BOOT-Taste gedrückt halten, kurz RESET drücken,
+BOOT loslassen, nochmal versuchen.
+
 Fragt Windows beim Doppelklick nach („Der Computer wurde durch Windows geschützt“):
 ZIP vor dem Entpacken mit Rechtsklick → Eigenschaften → „Zulassen“ anhaken.
 
