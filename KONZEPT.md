@@ -858,8 +858,22 @@ Inhaltsverzeichnis, Netzwerk- und Schnittstellenblätter mit Querverweisen). Es 
   sich danach) bzw. `--document <Repo/Projekt>`. Die PDFs liegen in
   `C:\ms\sl\dokumentation\<Repo>_<Projekt>_Dokumentation.pdf`, **nie im Git-Repo** des
   Projekts. Ein großes Projekt (Training 1, `test_B`, 1082 Blatt) dauert gut eine Minute.
-- Die Bedienoberflächen-Kapitel (ISOBUS-VT, `--vt-pool`) nutzt der Installer nicht: dafür
-  fehlen `vt-render` und die ISO-Designer-Pools auf den Schülerrechnern.
+- **Bedienoberfläche** (ISOBUS-Objektpool mit Masken, Soft-Keys und Icons, `--vt-pool`,
+  korrigiert 2026-11-29): Die ISO-Designer-Pools **liegen in den Repos** – `.jop`, das
+  übersetzte `Output/<Pool>.iop` (+ `.iop.h`) und die Bitmaps, z. B.
+  `Ventilsteuerung/ISO-DesignerProjects/Workspace/DefaultPool`. ISO-Designer selbst braucht
+  es zum Dokumentieren nicht (fehlt auf Lehrer- und Schülerrechnern). Der Installer übergibt
+  - `--vt-pool`: aus `Ventilsteuerung/pools.json` (Zuordnung Pool ↔ Projekt ↔ Übung, Vorschlag
+    `"default": true`; Aufgabe für dokumaster/training1) bzw. – ohne sie – den einzigen Pool
+    des Repos (SlurryTanker: automatisch). Mehrere Pools ohne Zuordnung (training1: 18 Pools
+    für 3 Projekte): Auswahl im Dialog „Dokumentieren“ bzw. `--pool <Workspace>/<Pool>`,
+    `--pool keiner` schaltet ab.
+  - `--pool-scripts`: `scripts_central` mit `list_mask_objects.py` aus dem eigenen Repo, sonst
+    aus `4diac_training1` (gleicher Tag).
+  - `--vt-render`: **bringt der Installer mit** – Windows-Release `vt-render-v…` aus dem
+    AgIsoVirtualTerminal-Fork (Workflow `vt-render-release.yml`, Builds für Windows, Linux,
+    macOS mit `SHA256SUMS`), im Manifest `document_project.vt_render` (version, url, sha256),
+    entpackt nach `tools\vt-render\`. Ohne `vt-render` gibt es nur die Tabellen.
 - `--uninstall`: `dokumentation\` folgt der Entscheidung für `prj\` (behalten bzw. löschen).
 
 ### 2.10 Firmware aufspielen (entschieden 2026-11-29)

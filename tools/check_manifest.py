@@ -251,6 +251,20 @@ def main() -> int:
                         ok(f"{name}: erreichbar (SHA256 nur mit --full)")
             except urllib.error.URLError as ex:
                 fail(f"{name}: nicht erreichbar ({ex})")
+        if "vt_render" in d:
+            e = d["vt_render"]
+            if f"/download/{e['version']}/" not in e["url"]:
+                fail(f"vt-render: URL passt nicht zur Version {e['version']}")
+            try:
+                if args.full:
+                    sha, _ = sha256_url(e["url"])
+                    (ok if sha == e["sha256"] else fail)(
+                        f"vt-render {e['version']}: SHA256" + ("" if sha == e["sha256"] else f" {sha[:12]}… ≠ Manifest"))
+                else:
+                    with http(e["url"], method="HEAD"):
+                        ok(f"vt-render {e['version']}: erreichbar (SHA256 nur mit --full)")
+            except urllib.error.URLError as ex:
+                fail(f"vt-render: {e['url']} nicht erreichbar ({ex})")
 
     if "esptool" in m:
         e = m["esptool"]

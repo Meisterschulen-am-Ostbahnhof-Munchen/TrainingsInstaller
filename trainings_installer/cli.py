@@ -22,6 +22,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Trainings aktualisieren (alle oder nur REPO); geänderte .SUB werden gesichert")
     g.add_argument("--new-project", nargs="?", const="", metavar="NAME",
                    help="neues eigenes Projekt als Kopie der leeren Vorlage (ohne NAME: wird abgefragt)")
+    p.add_argument("--pool", metavar="POOL",
+                   help="mit --document: ISO-Designer-Pool, z. B. Workspace_Joystick/DefaultPool, "
+                        "oder „keiner“ (sonst: pools.json bzw. einziger Pool des Repos)")
     g.add_argument("--document", nargs="?", const="", metavar="PROJEKT",
                    help=r"PDF-Dokumentation eines Projekts nach C:\ms\sl\dokumentation "
                         "(Ordner, Repo/Projekt oder Projektname; ohne Angabe: Liste der Projekte)")
@@ -41,6 +44,9 @@ def main(argv: list[str]) -> int:
     args = build_parser().parse_args(argv)
     if args.mit_projekten and not args.uninstall:
         print("--mit-projekten gibt es nur zusammen mit --uninstall.")
+        return 2
+    if args.pool and args.document is None:
+        print("--pool gibt es nur zusammen mit --document.")
         return 2
     if args.port and args.flash is None:
         print("--port gibt es nur zusammen mit --flash.")
@@ -85,7 +91,8 @@ def main(argv: list[str]) -> int:
             for label, _ in document.projects(paths, core.load_manifest()):
                 print(f"  {label}")
             return 2
-        ok = document.document(rep, paths, args.document)
+        pool = None if args.pool is None else ("" if args.pool.lower() in ("keiner", "none", "-") else args.pool)
+        ok = document.document(rep, paths, args.document, pool)
     elif args.flash is not None:
         from . import flash
         if not args.flash:
