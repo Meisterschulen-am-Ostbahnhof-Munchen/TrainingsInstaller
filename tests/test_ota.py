@@ -82,6 +82,13 @@ class FakeNode:
                     self._send(200, b"index")
 
             def do_POST(self):
+                if self.path.startswith("/ota/") and node.state.get("ota_close_early"):
+                    # wie der P4 (b-276) bei falschem ?board=: 409 ohne den Inhalt zu lesen, Verbindung zu
+                    node.state["ota_path"] = self.path
+                    self._send(409, b"image for board X, this board is Y")
+                    self.close_connection = True
+                    self.connection.shutdown(2)
+                    return
                 n = int(self.headers.get("Content-Length") or 0)
                 body = self.rfile.read(n) if n else b""
                 name = self.path.split("/", 2)[-1]
@@ -176,6 +183,17 @@ class OtaRunTest(unittest.TestCase):
         self.assertFalse(self.run_ota())
         self.assertIn("zu groß", self.rep.report.text())
         self.assertNotIn("ota_path", self.state)   # gar nicht erst gesendet
+
+    def test_stream_rejected_mid_transfer_is_an_error(self):
+        self.state["info"] = info(board="ESP32S31_Trainer20")
+        self.state["info"]["ota"] = {"stream": True}
+        self.state["ota_close_early"] = True
+        self.image.write_bytes(bytes([0xE9]) + b"x" * 8_000_000)   # größer als die Socket-Puffer
+        with mock.patch.object(ota, "wait_for_reboot") as wait:
+            self.assertFalse(self.run_ota())
+        wait.assert_not_called()   # kein Warten auf einen Neustart, den es nicht gibt
+        self.assertIn("abgebrochen", self.rep.report.text())
+        self.assertNotIn("streamed", self.state)
 
     def test_wrong_chip_uploads_nothing(self):
         self.state["info"] = info("esp32p4", "1.3")

@@ -174,9 +174,21 @@ def _post_file(ip: str, path: str, image: Path, rep: Reporter, timeout: float
         conn.putheader("Content-Length", str(len(data)))
         conn.putheader("Content-Type", "application/octet-stream")
         conn.endheaders()
-        for i in range(0, len(data), CHUNK):
-            conn.send(data[i:i + CHUNK])
-            rep.progress(min(i + CHUNK, len(data)), len(data), image.name)
+        try:
+            for i in range(0, len(data), CHUNK):
+                conn.send(data[i:i + CHUNK])
+                rep.progress(min(i + CHUNK, len(data)), len(data), image.name)
+        except OSError as e:
+            # Bricht das Gerät mitten im Senden ab, hat es abgelehnt (z. B. /ota/ mit falschem
+            # ?board= → 409, getestet am P4 b-276) – kein Neustart nach Erfolg. Die Antwort mit
+            # der Begründung kommt unter Windows meist nicht mehr an.
+            try:
+                resp = conn.getresponse()
+                reason = f"HTTP {resp.status} {resp.read().decode('utf-8', 'replace').strip()[:200]}"
+            except (OSError, http.client.HTTPException):
+                reason = str(e)
+            raise FlashError(f"Gerät hat die Übertragung abgebrochen ({reason}) – vermutlich abgelehnt, "
+                             "die bisherige Firmware läuft weiter") from e
         resp = conn.getresponse()
         return resp.status, resp.read().decode("utf-8", "replace").strip()
     finally:

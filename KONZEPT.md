@@ -932,6 +932,13 @@ GUI-Knopf **„Firmware aufspielen“** bzw. `--flash <Target> [--port COMx]`
      `POST /upload/<Datei>` (Erfolg = 303), `POST /update/<Datei>`.
   4. Warten, bis `/deviceinfo/` mit der anderen OTA-Partition antwortet (max. 120 s), neue
      Version prüfen, `POST /delete/<Datei>`.
+- **Getestet am Gerät** 2026-11-30, P4 NodeISO20 (Rev. v1.3) mit b-276 (`logibus-d2de05.local`):
+  `/deviceinfo/` meldet `app.board = ESP32P4_NodeISO20`, `ota: {stream: true, max_size: 4194304}`;
+  `POST /ota/?board=…` schreibt 2255 kB in 27 s, Neustart von `ota_0` nach `ota_1`, Version
+  geprüft (50 s gesamt). Gegenproben ohne Schreiben: Trainer20-Image (esp32s31) lehnt der
+  Installer vor dem Senden ab; ein falsches `?board=` lehnt die Firmware ab, **schließt dabei
+  aber die Verbindung mitten im Senden** – die 409 kommt unter Windows nicht an. Der Installer
+  wertet einen Abbruch während des Sendens deshalb als Ablehnung (nicht als Neustart).
 - **Getestet** 2026-11-29 am Trainer20 (b-241, `logibus.local`): Abfrage und Vorwahl gehen,
   der Weg über `/data` scheitert aber am Platz – `/data` 8 MB, 6,2 MB belegt (ELFs, `fs`),
   1,9 MB frei, Image b-266 3,1 MB. Deshalb bei ELFMASTER beantragt: `POST /ota/` ohne
