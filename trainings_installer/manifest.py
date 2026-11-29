@@ -46,6 +46,7 @@ def validate(m: dict) -> list[str]:
         if key in TOOLS and not e.get("version"):
             p.append(f"'{key}.version' fehlt")
     p += _validate_cards(m.get("task_cards"))
+    p += _validate_document(m.get("document_project"), (m.get("python") or {}).get("version", ""))
     repos = m.get("repos")
     if not isinstance(repos, dict) or not repos:
         p.append("'repos' fehlt oder ist leer")
@@ -95,6 +96,50 @@ def _validate_cards(c) -> list[str]:
         if name in names or not re.match(r"^[A-Za-z0-9_.-]+$", name):
             p.append(f"'task_cards.files[{i}]': Dateiname {name!r} doppelt oder ungültig")
         names.add(name)
+    return p
+
+
+def wheel_fits(filename: str, python_version: str) -> bool:
+    """Passt die Wheel-Datei zu CPython <python_version> unter Windows x64?"""
+    parts = filename[:-4].split("-") if filename.endswith(".whl") else []
+    if len(parts) not in (5, 6):
+        return False
+    py, abi, plat = parts[-3:]
+    mm = python_version.split(".")[:2]
+    cp = "cp" + "".join(mm)
+    return (any(t in ("py3", cp) for t in py.split("."))
+            and any(t in ("none", "abi3", cp) for t in abi.split("."))
+            and any(t in ("any", "win_amd64") for t in plat.split(".")))
+
+
+def _validate_document(d, python_version: str) -> list[str]:
+    """document_project ist optional; wenn vorhanden, vollständig (KONZEPT.md 2.9)."""
+    if d is None:
+        return []
+    if not isinstance(d, dict):
+        return ["'document_project' muss ein Objekt sein"]
+    p = []
+    for key, e in (("document_project", d), ("document_project.svg_tool", d.get("svg_tool"))):
+        if not isinstance(e, dict):
+            p.append(f"'{key}' fehlt")
+            continue
+        if not isinstance(e.get("url"), str) or not re.match(r"^https://\S+\.git$", e["url"]):
+            p.append(f"'{key}.url' fehlt oder ist keine https://…git-URL")
+        if not isinstance(e.get("ref"), str) or not e["ref"]:
+            p.append(f"'{key}.ref' fehlt")
+    pk = d.get("packages")
+    if not isinstance(pk, list) or not pk:
+        return p + ["'document_project.packages' fehlt oder ist leer"]
+    for i, e in enumerate(pk):
+        url, sha = (e.get("url"), e.get("sha256")) if isinstance(e, dict) else (None, None)
+        if not isinstance(url, str) or not url.startswith("https://files.pythonhosted.org/"):
+            p.append(f"'document_project.packages[{i}].url' muss von files.pythonhosted.org sein")
+            continue
+        if not isinstance(sha, str) or not SHA_RE.match(sha):
+            p.append(f"'document_project.packages[{i}].sha256' ist keine SHA256")
+        if not wheel_fits(url_filename(url), python_version):
+            p.append(f"'document_project.packages[{i}]': {url_filename(url)} passt nicht zu "
+                     f"Python {python_version} (Windows x64)")
     return p
 
 

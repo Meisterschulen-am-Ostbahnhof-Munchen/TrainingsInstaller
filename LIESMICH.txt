@@ -26,6 +26,13 @@ Im Installer auf „Neues Projekt“ klicken (oder Doppelklick auf  Neues Projek
 und einen Namen eingeben, z. B. Maehwerk – nur Buchstaben A–Z, Ziffern, _ und -.
 Danach liegt auf dem Desktop „4diac – Maehwerk“.
 
+Projekt als PDF dokumentieren
+-----------------------------
+Im Installer auf „Dokumentieren“ klicken und das Projekt auswählen. Das PDF
+(Schaltplan-Stil mit allen Netzwerken und Bausteinen) liegt danach in
+C:\ms\sl\dokumentation und öffnet sich von selbst. Große Projekte brauchen gut
+eine Minute.
+
 Fragt Windows beim Doppelklick nach („Der Computer wurde durch Windows geschützt“):
 ZIP vor dem Entpacken mit Rechtsklick → Eigenschaften → „Zulassen“ anhaken.
 

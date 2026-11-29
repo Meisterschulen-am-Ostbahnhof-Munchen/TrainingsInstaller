@@ -76,6 +76,8 @@ def notes(m: dict, version: str, sha: str) -> str:
         f"| logiBUS-Firmware | {t1}, Build `{fw.get('build', '?')}` |",
         *([f"| Aufgabenkarten (training1_cards) | {m['task_cards']['version']} |"]
           if "task_cards" in m else []),
+        *([f"| Projekt-Dokumentation (DocumentTheProject) | {m['document_project']['ref']}, "
+           f"SVG {m['document_project']['svg_tool']['ref']} |"] if "document_project" in m else []),
         "",
         "### Trainings-Repos",
         "",

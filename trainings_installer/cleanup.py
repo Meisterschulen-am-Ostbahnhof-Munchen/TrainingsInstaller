@@ -23,6 +23,7 @@ LOG_DAYS = 90
 def unused_downloads(paths: Paths, m: dict) -> list[Path]:
     keep = {url_filename(m[k]["url"]) for k in manifest.TOOLS}
     keep.add(f"firmware_{m['firmware']['sha256'][:12]}.json")
+    keep |= {url_filename(p["url"]) for p in m.get("document_project", {}).get("packages", [])}
     if not paths.downloads.is_dir():
         return []
     return sorted(f for f in paths.downloads.iterdir() if f.is_file() and f.name not in keep)

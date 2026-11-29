@@ -5,9 +5,11 @@ Fenster während der Downloads nicht einfriert.
 """
 from __future__ import annotations
 
+import os
 import queue
 import threading
 import tkinter as tk
+from pathlib import Path
 from tkinter import messagebox, simpledialog, ttk
 
 from . import core
@@ -26,9 +28,10 @@ class App:
         self.logfile = setup_logging(self.paths.logs, console=False)
         self.worker: threading.Thread | None = None
         self.done_text = ""
+        self.open_after: Path | None = None   # PDF, das nach „Dokumentieren“ geöffnet wird
 
         root.title("4diac Trainings-Installer")
-        root.geometry("760x520")
+        root.geometry("880x520")
         root.minsize(560, 380)
 
         top = ttk.Frame(root, padding=10)
@@ -43,6 +46,7 @@ class App:
             ttk.Button(bar, text="Installieren / Reparieren", command=lambda: self.start(core.install)),
             ttk.Button(bar, text="Trainings aktualisieren", command=self.ask_update),
             ttk.Button(bar, text="Neues Projekt", command=self.ask_new_project),
+            ttk.Button(bar, text="Dokumentieren", command=self.ask_document),
             ttk.Button(bar, text="Aufräumen", command=self.ask_cleanup),
             ttk.Button(bar, text="Prüfen", command=lambda: self.start(core.check)),
             ttk.Button(bar, text="Deinstallieren", command=self.ask_uninstall),
@@ -172,6 +176,49 @@ class App:
                    done_text="Fertig.\n\nDas Projekt startest du mit der Verknüpfung "
                              f"„4diac – {name}“ auf dem Desktop.")
 
+    def ask_document(self) -> None:
+        from . import document
+        if self.worker and self.worker.is_alive():
+            return
+        m = core.load_manifest()
+        if "document_project" not in m:
+            return
+        found = document.projects(self.paths, m)
+        if not found:
+            messagebox.showinfo("Dokumentieren", "Keine 4diac-Projekte gefunden – bitte zuerst "
+                                "„Installieren / Reparieren“.")
+            return
+        dlg = tk.Toplevel(self.root)
+        dlg.title("Projekt dokumentieren")
+        dlg.transient(self.root)
+        dlg.grab_set()
+        ttk.Label(dlg, padding=(10, 10, 10, 4),
+                  text="Welches Projekt? Das PDF kommt nach "
+                       f"{document.output_dir(self.paths)} und öffnet sich danach.").pack(anchor="w")
+        box = tk.Listbox(dlg, height=min(len(found), 18), width=60, exportselection=False)
+        for label, _ in found:
+            box.insert("end", label)
+        box.pack(fill="both", expand=True, padx=10)
+        box.selection_set(0)
+        chosen: list[str] = []
+
+        def ok(_event=None) -> None:
+            sel = box.curselection()
+            if sel:
+                chosen.append(str(found[sel[0]][1]))
+            dlg.destroy()
+
+        box.bind("<Double-Button-1>", ok)
+        row = ttk.Frame(dlg, padding=10)
+        row.pack(fill="x")
+        ttk.Button(row, text="Dokumentieren", command=ok).pack(side="right")
+        ttk.Button(row, text="Abbrechen", command=dlg.destroy).pack(side="right", padx=6)
+        self.root.wait_window(dlg)
+        if not chosen:
+            return
+        self.open_after = document.pdf_path(self.paths, Path(chosen[0]))
+        self.start(lambda rep, paths: document.document(rep, paths, chosen[0]), kind="document")
+
     def start(self, fn, done_text: str = "", kind: str = "") -> None:
         """kind kommt mit der Fertig-Meldung zurück – Neustart/Schließen gilt nur für genau diesen Lauf."""
         if self.worker and self.worker.is_alive():
@@ -225,6 +272,12 @@ class App:
                 selfupdate.restart(self.paths)   # wartet, bis dieses Fenster zu ist
                 self.root.destroy()
                 return
+        if kind == "document" and ok and self.open_after and self.open_after.is_file():
+            try:
+                os.startfile(self.open_after)   # PDF im Standard-Programm öffnen
+            except OSError as e:
+                self.write("warning", f"PDF nicht geöffnet: {e}")
+            return
         if ok:
             messagebox.showinfo("Fertig", self.done_text
                                 or "Fertig.\n\nDie 4diac-Verknüpfungen liegen auf dem Desktop.")

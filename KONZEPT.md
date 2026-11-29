@@ -806,6 +806,36 @@ mit Rückseiten für Duplexdruck, zusammen ca. 5 MB). Die ZIPs mit allen Variant
   Kartenversion braucht nur ein neues Manifest (Freigabe-Prüfung Punkt 8: jede Datei gehört
   zum Release `version`, SHA256 stimmt).
 
+### 2.9 Projekt dokumentieren (entschieden 2026-11-29)
+
+[DocumentTheProject](https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/DocumentTheProject)
+erzeugt aus einem 4diac-Projekt eine PDF-Dokumentation im Stil eines Schaltplans (Deckblatt,
+Inhaltsverzeichnis, Netzwerk- und Schnittstellenblätter mit Querverweisen). Es kommt mit:
+
+- **DocumentTheProject** am Tag aus dem Manifest (`document_project.ref`) nach
+  `tools\DocumentTheProject`.
+- **IEC61499_FunctionBlock_SVG** nur als Abhängigkeit davon (`document_project.svg_tool`):
+  DocumentTheProject lädt dessen Python-Module für die Grafiken und die TGL-Schrift aus
+  `tgl\`. Ablage `tools\IEC61499_FunctionBlock_SVG`.
+- Beide sind Werkzeuge, keine Trainings: kein Branch `arbeit`, keine Schülerarbeit. Steht
+  ein Repo nicht auf dem Tag, wird es hart darauf gesetzt (`checkout --force`, `clean`).
+  Sie hängen nicht am training1-Tag und nicht an der Firmware.
+- **Python-Pakete** (`reportlab`, `svglib`, `Pillow` und ihre Abhängigkeiten, 8 Stück) als
+  feste Wheel-Dateien von `files.pythonhosted.org` mit SHA256 im Manifest – kein
+  `pip install` aus dem Index: laden nach `downloads\`, prüfen, dann
+  `pip install --no-index --no-deps`, Funktionsprobe `import reportlab, svglib, PIL, lxml`,
+  Merker `tools\python\.ms-sl-packages`. Wird Python ausgetauscht, fehlt der Merker und die
+  Pakete kommen beim nächsten Lauf neu.
+- Die Manifest-Prüfung lehnt Wheels ab, die nicht zur Python-Version im Manifest passen
+  (z. B. `cp315` bei Python 3.16) – ein Python-Wechsel erzwingt also neue Pakete.
+- Bedienung: GUI-Knopf **„Dokumentieren“** (Projektliste aller Workspaces, das PDF öffnet
+  sich danach) bzw. `--document <Repo/Projekt>`. Die PDFs liegen in
+  `C:\ms\sl\dokumentation\<Repo>_<Projekt>_Dokumentation.pdf`, **nie im Git-Repo** des
+  Projekts. Ein großes Projekt (Training 1, `test_B`, 1082 Blatt) dauert gut eine Minute.
+- Die Bedienoberflächen-Kapitel (ISOBUS-VT, `--vt-pool`) nutzt der Installer nicht: dafür
+  fehlen `vt-render` und die ISO-Designer-Pools auf den Schülerrechnern.
+- `--uninstall`: `dokumentation\` folgt der Entscheidung für `prj\` (behalten bzw. löschen).
+
 ## 3. Architektur (Vorschlag)
 
 ### 3.1 Henne-Ei-Problem
@@ -1140,6 +1170,8 @@ C:\ms\sl\
 ├── tools\
 │   ├── git\
 │   ├── python\           ← mit .ms-sl-version (Prüfung durch install.ps1)
+│   ├── DocumentTheProject\         ← siehe 2.9
+│   ├── IEC61499_FunctionBlock_SVG\ ← nur als Abhängigkeit von DocumentTheProject
 │   └── 4diac-ide\
 │       ├── dropins\
 │       │   └── de.meisterschulen.fordiac.ide.autoimport_1.0.0.jar
@@ -1165,6 +1197,7 @@ C:\ms\sl\
 │   ├── ESP32S3_dual_can\ ← Application_….bin + merged-flash_….bin
 │   └── …                 ← je Target ein Ordner (14)
 ├── karten\               ← Aufgabenkarten (PDF, siehe 2.8)
+├── dokumentation\        ← erzeugte Projekt-PDFs (siehe 2.9)
 ├── downloads\            ← Cache, ermöglicht Offline-Wiederholung
 └── logs\                 ← install_<JJJJMMTT>_<hhmmss>.log je Lauf
 ```
@@ -1210,6 +1243,8 @@ C:\ms\sl\
   - gelöscht werden nur diese bekannten Unterordner; `C:\ms\sl` selbst nur, wenn es danach
     leer ist (fremde Dateien bleiben); läuft eine 4diac IDE → Abbruch ohne Änderung
 - [x] Selbst-Update beim Start bzw. `--self-update` (siehe 3.3)
+- [x] `--document <Repo/Projekt>` – PDF-Dokumentation eines Projekts (siehe 2.9; GUI-Knopf
+  „Dokumentieren“)
 
 ## 6. Nicht-Ziele
 

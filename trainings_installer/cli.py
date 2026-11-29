@@ -22,6 +22,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Trainings aktualisieren (alle oder nur REPO); geänderte .SUB werden gesichert")
     g.add_argument("--new-project", nargs="?", const="", metavar="NAME",
                    help="neues eigenes Projekt als Kopie der leeren Vorlage (ohne NAME: wird abgefragt)")
+    g.add_argument("--document", nargs="?", const="", metavar="PROJEKT",
+                   help=r"PDF-Dokumentation eines Projekts nach C:\ms\sl\dokumentation "
+                        "(Ordner, Repo/Projekt oder Projektname; ohne Angabe: Liste der Projekte)")
     g.add_argument("--cleanup", action="store_true", help="alte Downloads und Logs älter als 90 Tage löschen (Sicherungen bleiben)")
     g.add_argument("--uninstall", action="store_true", help=r"alles entfernen; C:\ms\sl\prj nur, wenn dort keine Schülerarbeit liegt")
     g.add_argument("--self-update", action="store_true", help="Installer auf die neueste Version aktualisieren (GitHub-Release, SHA256 geprüft)")
@@ -69,6 +72,14 @@ def main(argv: list[str]) -> int:
     elif args.uninstall:
         from . import uninstall
         ok = uninstall.uninstall(rep, paths, True if args.mit_projekten else None)
+    elif args.document is not None:
+        from . import document
+        if not args.document:
+            print("Projekte (Aufruf z. B.: install.cmd --document 4diac_training1/test_B):")
+            for label, _ in document.projects(paths, core.load_manifest()):
+                print(f"  {label}")
+            return 2
+        ok = document.document(rep, paths, args.document)
     elif args.cleanup:
         from . import cleanup
         ok = cleanup.cleanup(rep, paths)

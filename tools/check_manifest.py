@@ -12,6 +12,8 @@ Ein Manifest darf nur veröffentlicht werden, wenn alle Tags stimmen (KONZEPT.md
   7. Werkzeuge (Git, Python, IDE, Plugin): URL erreichbar; Plugin-SHA256 geprüft
      (mit --full werden auch Git, Python und IDE geladen und geprüft, ca. 410 MB)
   8. Aufgabenkarten: jede Datei gehört zum Release task_cards.version, SHA256 geprüft
+  9. Projekt-Dokumentation: Tags von DocumentTheProject und IEC61499_FunctionBlock_SVG,
+     Python-Pakete erreichbar (mit --full SHA256); Wheel passt zur Python-Version (Punkt 1)
 
 Aufruf:  python tools/check_manifest.py [manifest.json] [--full]
 Exit 0 = freigegeben, 1 = NICHT freigeben.
@@ -221,6 +223,31 @@ def main() -> int:
                 sha, _ = sha256_url(e["url"])
                 (ok if sha == e["sha256"] else fail)(
                     f"{name}: SHA256" + ("" if sha == e["sha256"] else f" {sha[:12]}… ≠ Manifest"))
+            except urllib.error.URLError as ex:
+                fail(f"{name}: nicht erreichbar ({ex})")
+
+    if "document_project" in m:
+        d = m["document_project"]
+        print("9. Projekt-Dokumentation")
+        for e in (d, d["svg_tool"]):
+            name = gh_repo(e["url"]).rsplit("/", 1)[-1]
+            try:
+                if ls_remote_tag(e["url"], e["ref"]):
+                    ok(f"{name}: Tag {e['ref']} vorhanden (öffentlich erreichbar)")
+                else:
+                    fail(f"{name}: Tag {e['ref']} fehlt")
+            except (RuntimeError, subprocess.TimeoutExpired) as ex:
+                fail(f"{name}: nicht erreichbar ohne Login ({ex})")
+        for e in d["packages"]:
+            name = mf.url_filename(e["url"])
+            try:
+                if args.full:
+                    sha, _ = sha256_url(e["url"])
+                    (ok if sha == e["sha256"] else fail)(
+                        f"{name}: SHA256" + ("" if sha == e["sha256"] else f" {sha[:12]}… ≠ Manifest"))
+                else:
+                    with http(e["url"], method="HEAD"):
+                        ok(f"{name}: erreichbar (SHA256 nur mit --full)")
             except urllib.error.URLError as ex:
                 fail(f"{name}: nicht erreichbar ({ex})")
 
