@@ -36,17 +36,29 @@
     "sha256": "c97911246149141eab535b3a6dd5367cd3c16ba17098bce27ac6af780708c9e9"
   },
   "task_cards": {
-    "version": "v0.4.2",
+    "version": "v0.4.3",
     "target": "karten",
     "shortcut": "4diac Aufgabenkarten",
     "files": [
       {
-        "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/training1_cards/releases/download/v0.4.2/test_AX_all_exercises_multi.pdf",
-        "sha256": "7b306231009912daef73f397598f0049613b96fa26b897f91f008807e30349c4"
+        "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/training1_cards/releases/download/v0.4.3/test_AX_all_exercises_multi.pdf",
+        "sha256": "4d64865063e64c9dc0dced5ce9161d8aa89bc041d7f1edcbab3a4cba840de172"
       },
       {
-        "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/training1_cards/releases/download/v0.4.2/test_B_all_exercises_multi.pdf",
-        "sha256": "45120f1221b1ed901c2df7c59900c69c0c9ff3024187c3c91efeea9e8004c3a6"
+        "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/training1_cards/releases/download/v0.4.3/test_B_all_exercises_multi.pdf",
+        "sha256": "3ac8de48c47b2d594ddac676b70a9203088b0262b1aac2f799d94c2a7c2a4add"
+      }
+    ],
+    "archives": [
+      {
+        "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/training1_cards/releases/download/v0.4.3/karten-test_AX-single.zip",
+        "sha256": "fb2e9057b2b9be93c3c824a946827fcca957bc5691a78c62772f724dd5db214f",
+        "folder": "test_AX"
+      },
+      {
+        "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/training1_cards/releases/download/v0.4.3/karten-test_B-single.zip",
+        "sha256": "570207bff495fb7f1202aa3dd5bc314a691874a7a7c1e1e85987d70cfb8ca276",
+        "folder": "test_B"
       }
     ]
   },
