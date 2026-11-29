@@ -95,7 +95,11 @@ class FakeNode:
                     node.state["updated"] = node.state["files"][name]
                     node.state["info"]["app"].update(version=node.state["new_version"], partition="ota_1")
                     self._send(200, b"File uploaded successfully, OTA Update done, Rebooting...")
-                elif self.path == "/ota/":
+                elif self.path.startswith("/ota/"):
+                    node.state["ota_path"] = self.path
+                    if node.state.get("ota_reject"):
+                        self._send(409, node.state["ota_reject"].encode())
+                        return
                     node.state["streamed"] = body
                     node.state["info"]["app"].update(version=node.state["new_version"], partition="ota_1")
                     self._send(200, b"OTA Update done, Rebooting...")
@@ -156,8 +160,22 @@ class OtaRunTest(unittest.TestCase):
         self.state["total"] = 1000   # /data voll – mit /ota/ egal
         self.assertTrue(self.run_ota(), self.rep.report.text())
         self.assertEqual(self.state["streamed"], self.image.read_bytes())
+        self.assertEqual(self.state["ota_path"], "/ota/?board=ESP32S31_Trainer20")
         self.assertEqual(self.state["files"], {})
         self.assertEqual(self.rep.report.warnings, [])   # Board gemeldet: kein Hinweis
+
+    def test_stream_rejected_and_too_big(self):
+        self.state["info"] = info(board="ESP32S31_Trainer20")
+        self.state["info"]["ota"] = {"stream": True, "max_size": 4_194_304}
+        self.state["ota_reject"] = "image for board X, this board is Y"
+        self.assertFalse(self.run_ota())
+        self.assertIn("HTTP 409): image for board X", self.rep.report.text())
+        self.assertNotIn("streamed", self.state)
+        self.state["info"]["ota"]["max_size"] = 1000
+        self.state.pop("ota_path")
+        self.assertFalse(self.run_ota())
+        self.assertIn("zu groß", self.rep.report.text())
+        self.assertNotIn("ota_path", self.state)   # gar nicht erst gesendet
 
     def test_wrong_chip_uploads_nothing(self):
         self.state["info"] = info("esp32p4", "1.3")

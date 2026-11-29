@@ -193,17 +193,21 @@ def upload(ip: str, image: Path, rep: Reporter) -> None:
         raise FlashError(f"Hochladen fehlgeschlagen: HTTP {status} {body[:200]}")
 
 
-def stream_update(ip: str, image: Path, rep: Reporter) -> str:
-    """POST /ota/: Image direkt in die OTA-Partition, danach startet das Gerät neu."""
+def stream_update(ip: str, image: Path, target: str, rep: Reporter) -> str:
+    """POST /ota/?board=<Target>: Image direkt in die OTA-Partition, danach Neustart.
+    Die Firmware prüft vor dem ersten Schreiben Größe (413), Image-Magic/Chip (400) und das
+    Board aus ?board (409) – im Image selbst steht kein Board-Name. Fehler: esp_ota_abort,
+    4xx/5xx mit Klartext, die laufende Firmware bleibt."""
     try:
-        status, body = _post_file(ip, "/ota/", image, rep, 180)
+        status, body = _post_file(ip, "/ota/?board=" + quote(target), image, rep, 180)
     except (OSError, http.client.HTTPException) as e:
         # Neustart, bevor die Antwort ganz da ist – am Neustart erkennen
         log.info("Antwort auf /ota/ unvollständig: %s", e)
         return ""
     if status == 200:
         return body
-    raise FlashError(f"Update abgelehnt: HTTP {status} {body[:200]}")
+    raise FlashError(f"Update vom Gerät abgelehnt (HTTP {status}): {body[:200]} – "
+                     "die bisherige Firmware läuft weiter")
 
 
 def delete(ip: str, name: str) -> bool:
@@ -272,8 +276,12 @@ def ota(rep: Reporter, paths: Paths, target: str, host: str = DEFAULT_HOST,
         size = image.stat().st_size
         old = str(_section(info, "app").get("partition", ""))
         if streams(info):
+            max_size = _section(info, "ota").get("max_size")
+            if isinstance(max_size, int) and 0 < max_size < size:
+                raise FlashError(f"Image zu groß für die OTA-Partition ({size // 1024} kB, "
+                                 f"Platz {max_size // 1024} kB) – per USB aufspielen")
             rep.info(f"Schreibe {image.name} ({size // 1024} kB) direkt in die OTA-Partition …")
-            answer = stream_update(ip, image, rep)
+            answer = stream_update(ip, image, target, rep)
         else:
             free = free_space(ip)
             if free is not None and free < size:

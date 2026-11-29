@@ -910,8 +910,11 @@ GUI-Knopf **„Firmware aufspielen“** bzw. `--flash <Target> [--port COMx]`
      Board mit gleichem Chip lehnt niemand ab: `chip.target` passt zum Target, `app.board` =
      Target (falls gemeldet; sonst Hinweis „nur Chip geprüft“), ESP32-P4-Revision (`_V3`).
      Läuft die Version schon: nichts zu tun.
-  3. Meldet das Gerät `"ota": {"stream": true}`: `POST /ota/` schreibt das Image beim Empfang
-     direkt in die freie OTA-Partition. Sonst `GET /space/?json` (Platz in `/data`),
+  3. Meldet das Gerät `"ota": {"stream": true, "max_size": …}`: `POST /ota/?board=<Target>`
+     schreibt das Image beim Empfang direkt in die freie OTA-Partition (LOGIBUS Commit
+     dffb6de2). Die Firmware prüft vorher Länge (411), Größe (413), Image/Chip (400) und das
+     Board aus `?board` (409 – im Image steht kein Board-Name); Fehler → `esp_ota_abort`, die
+     alte Firmware läuft weiter. Der Installer prüft `max_size` schon vorher. Sonst `GET /space/?json` (Platz in `/data`),
      `POST /upload/<Datei>` (Erfolg = 303), `POST /update/<Datei>`.
   4. Warten, bis `/deviceinfo/` mit der anderen OTA-Partition antwortet (max. 120 s), neue
      Version prüfen, `POST /delete/<Datei>`.
