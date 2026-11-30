@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import firmware, own_update, repos, winsys
+from . import firmware, own_update, repos, shortcuts, winsys
 from .paths import Paths
 from .repos import GitError, git
 from .report import Reporter
@@ -268,6 +268,11 @@ def update(rep: Reporter, paths: Paths | None = None, only: str | None = None) -
             own_update.report_own(own_update.update_own(paths, own[name], m, ts, ides), rep)
         except (own_update.OwnUpdateError, GitError, OSError) as e:
             rep.error(str(e))
+    rep.step("Verknüpfungen")   # neue Trainings/Werkzeuge; alte einzelne auf dem Desktop → Ordner „SL“
+    try:
+        shortcuts.apply(paths, m, rep)
+    except (OSError, RuntimeError) as e:
+        rep.error(f"Verknüpfungen: {e}")
     if fw:
         behind = [n for n, e in m["repos"].items()
                   if not repos.at_ref(paths, repos.repo_dir(paths, n), e["ref"])]

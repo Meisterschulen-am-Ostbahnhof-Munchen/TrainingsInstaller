@@ -17,7 +17,8 @@ Windows-Rechner, keine Administratorrechte nötig, Internet erforderlich.
 4. Im Fenster auf **„Installieren / Reparieren“** klicken. Das lädt rund 0,5 GB und dauert
    ein paar Minuten.
 
-Danach liegen auf dem Desktop:
+Danach liegen auf dem Desktop im Ordner **„SL“** (ältere Versionen legten sie einzeln
+auf den Desktop – die räumt der nächste Lauf weg):
 
 | Verknüpfung | Wofür |
 |---|---|
@@ -29,7 +30,7 @@ Danach liegen auf dem Desktop:
 | „4diac Trainings-Installer“ | der Installer selbst (liegt jetzt unter `C:\ms\sl\installer`) |
 
 Den entpackten Ordner in „Downloads“ kannst du danach löschen. Später startest du den
-Installer über die Verknüpfung „4diac Trainings-Installer“ (Desktop oder Startmenü). Damit
+Installer über die Verknüpfung „4diac Trainings-Installer“ (Desktop-Ordner „SL“ oder Startmenü). Damit
 geht dann:
 - **Trainings aktualisieren** – neuer Stand, deine geänderten Übungen bleiben gesichert
 - **Neues Projekt** – eigenes Projekt aus der leeren Vorlage, z. B. `Maehwerk`

@@ -264,7 +264,7 @@ class App:
             messagebox.showerror("Neues Projekt", err)
         self.start(lambda rep, paths: new_project.new_project(rep, paths, name),
                    done_text="Fertig.\n\nDas Projekt startest du mit der Verknüpfung "
-                             f"„4diac – {name}“ auf dem Desktop.")
+                             f"„4diac – {name}“ im Desktop-Ordner „SL“.")
 
     def ask_document(self) -> None:
         from . import document
@@ -552,9 +552,9 @@ class App:
             return
         if ok:
             messagebox.showinfo("Fertig", self.done_text
-                                or "Fertig.\n\nDie 4diac-Verknüpfungen liegen auf dem Desktop.\n\n"
+                                or "Fertig.\n\nDie 4diac-Verknüpfungen liegen im Ordner „SL“ auf dem Desktop.\n\n"
                                    f"Der Installer selbst liegt jetzt unter {self.paths.installer} "
-                                   "(Verknüpfung „4diac Trainings-Installer“ auf dem Desktop). "
+                                   "(Verknüpfung „4diac Trainings-Installer“ im Ordner „SL“). "
                                    "Den entpackten Ordner in „Downloads“ kannst du löschen.")
         else:
             messagebox.showerror("Fehler", f"Es gab Fehler – Details oben und im Log:\n{self.logfile}")

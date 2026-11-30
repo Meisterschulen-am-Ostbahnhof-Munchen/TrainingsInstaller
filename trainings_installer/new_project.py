@@ -121,6 +121,6 @@ def new_project(rep: Reporter, paths: Paths | None = None, name: str = "") -> bo
         except (OSError, RuntimeError) as e:
             rep.error(f"{title}: {e}")
     if rep.report.ok:
-        rep.info(f"Start: Verknüpfung „4diac – {name}“ auf dem Desktop. Die Projekte "
+        rep.info(f"Start: Verknüpfung „4diac – {name}“ im Desktop-Ordner „SL“. Die Projekte "
                  "erscheinen beim ersten Start der IDE automatisch.")
     return rep.report.ok

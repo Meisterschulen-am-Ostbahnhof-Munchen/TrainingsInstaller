@@ -7,6 +7,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 
 from trainings_installer import download, manifest, shortcuts, winsys  # noqa: E402
 from trainings_installer.paths import Paths  # noqa: E402
+from trainings_installer.report import Reporter  # noqa: E402
 
 
 def real_manifest() -> dict:
@@ -108,6 +110,40 @@ class ShortcutTest(unittest.TestCase):
                              ["4diac IDE (Schule).lnk", "4diac Projekte.lnk"])
             self.assertEqual(len(keep), 2)
             self.assertEqual(warnings, [])
+
+    def test_apply_moves_desktop_shortcuts_into_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            paths = Paths(d / "sl")
+            paths.root.mkdir()
+            desk, start = d / "desk", d / "start"
+            desk.mkdir()
+            old = desk / "4diac IDE.lnk"            # einzeln, von einer älteren Version
+            gone = desk / "4diac – Weg.lnk"         # Training, das es nicht mehr gibt
+            foreign = desk / "Fremd.lnk"
+            for p in (old, gone, foreign):
+                p.write_text("x")
+            paths.shortcuts_json.write_text(json.dumps([str(old), str(gone)]), encoding="utf-8")
+            made = []
+
+            def create(items):
+                for i in items:
+                    Path(i["path"]).parent.mkdir(parents=True, exist_ok=True)
+                    Path(i["path"]).write_text("neu")
+                    made.append(Path(i["path"]))
+
+            with mock.patch("trainings_installer.winsys.desktop_folder", return_value=desk / "SL"), \
+                    mock.patch("trainings_installer.winsys.start_menu_dir", return_value=start), \
+                    mock.patch("trainings_installer.winsys.create_shortcuts", side_effect=create):
+                shortcuts.apply(paths, real_manifest(), Reporter())
+            self.assertFalse(old.exists())
+            self.assertFalse(gone.exists())
+            self.assertTrue(foreign.exists())
+            self.assertEqual(sorted(p.name for p in desk.iterdir()), ["Fremd.lnk", "SL"])
+            self.assertIn(desk / "SL" / "4diac IDE.lnk", made)
+            self.assertIn(desk / "SL" / f"{shortcuts.INSTALLER_SHORTCUT}.lnk", made)
+            owned = set(json.loads(paths.shortcuts_json.read_text(encoding="utf-8")))
+            self.assertEqual(owned, {str(p) for p in made})
 
     def test_plan_without_checkouts(self):
         with tempfile.TemporaryDirectory() as d:

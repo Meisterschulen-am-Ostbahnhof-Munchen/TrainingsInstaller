@@ -126,7 +126,7 @@ class OwnUpdateTest(unittest.TestCase):
         fw = (self.paths.root / "firmware.neu", {"build": "b"})
         with mock.patch("trainings_installer.core.load_manifest", return_value=self.m), \
                 mock.patch("trainings_installer.firmware.prepare", return_value=fw), \
-                mock.patch("trainings_installer.firmware.activate") as act:
+                mock.patch("trainings_installer.firmware.activate") as act,                 mock.patch("trainings_installer.shortcuts.apply") as self.shortcuts:
             rep = Reporter()
             update.update(rep, self.paths, only)
         return rep, act
@@ -136,6 +136,7 @@ class OwnUpdateTest(unittest.TestCase):
         rep, act = self.run_update()
         self.assertEqual((self.ws / ".lib" / "fb.fbt").read_text(), "v2")
         act.assert_called_once()
+        self.shortcuts.assert_called_once()   # räumt auch alte Desktop-Verknüpfungen auf
 
     def test_firmware_waits_for_own_project(self):
         self.new_template({".lib/fb.fbt": "v2"})

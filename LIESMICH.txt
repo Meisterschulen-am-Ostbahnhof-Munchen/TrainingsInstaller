@@ -12,7 +12,7 @@ So geht's
 2. Doppelklick auf  install.cmd
 3. Im Fenster auf „Installieren / Reparieren“ klicken. Internet ist nötig,
    die Downloads sind zusammen rund 0,5 GB.
-4. Danach liegen auf dem Desktop:
+4. Danach liegen auf dem Desktop im Ordner „SL“:
      - „4diac Projekte“            (Ordner mit allen Trainings)
      - „4diac IDE“                 (IDE mit Workspace-Auswahl)
      - „4diac – Training 1“ usw.   (IDE direkt mit dem jeweiligen Training)
@@ -26,7 +26,7 @@ Eigenes neues Projekt
 ---------------------
 Im Installer auf „Neues Projekt“ klicken (oder Doppelklick auf  Neues Projekt.cmd)
 und einen Namen eingeben, z. B. Maehwerk – nur Buchstaben A–Z, Ziffern, _ und -.
-Danach liegt auf dem Desktop „4diac – Maehwerk“.
+Danach liegt im Desktop-Ordner „SL“ „4diac – Maehwerk“.
 
 Projekt als PDF dokumentieren
 -----------------------------
