@@ -112,6 +112,11 @@ def apply(paths: Paths, m: dict, rep: Reporter) -> None:
     for w in warnings:
         rep.warn(w)
     winsys.create_shortcuts(items)
+    if paths.ide_exe.is_file():   # 4diac-Symbol für den Ordner „SL“
+        try:
+            winsys.set_folder_icon(folder, paths.ide_exe, "4diac-Trainings: IDE, Projekte, Karten, Installer")
+        except OSError as e:
+            rep.warn(f"Ordnersymbol für „{folder.name}“ nicht gesetzt: {e}")
     left = cleanup(owned - set(keep), rep)
     paths.shortcuts_json.write_text(json.dumps(sorted(set(keep) | left), ensure_ascii=False, indent=1),
                                     encoding="utf-8")
