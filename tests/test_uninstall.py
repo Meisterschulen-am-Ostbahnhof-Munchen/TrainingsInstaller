@@ -65,7 +65,8 @@ class UninstallTest(unittest.TestCase):
         self.paths.shortcuts_json.write_text(json.dumps([str(self.own)]), encoding="utf-8")
         for target, kw in (("trainings_installer.winsys.running_ides", {"return_value": []}),
                            ("trainings_installer.winsys.remove_user_path", {"return_value": True}),
-                           ("trainings_installer.winsys.start_menu_dir", {"return_value": self.lnk_dir})):
+                           ("trainings_installer.winsys.start_menu_dir", {"return_value": self.lnk_dir}),
+                           ("trainings_installer.winsys.desktop_folder", {"return_value": self.own.parent})):
             p = mock.patch(target, **kw)
             p.start()
             self.addCleanup(p.stop)

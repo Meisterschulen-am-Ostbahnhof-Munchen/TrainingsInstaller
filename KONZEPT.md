@@ -382,7 +382,9 @@ org.eclipse.ui/windows.defender.startup.check.skip=true
   sind damit Vorgaben; ändert ein Teilnehmer sie in den Einstellungen, gilt seine Wahl.
 
 **Verknüpfungen – UNBEDINGT auf dem Desktop** (zusätzlich im Startmenü). Der Desktop
-ist für Schüler der schnellste Einstieg. Der Installer legt dort an:
+ist für Schüler der schnellste Einstieg. Damit er übersichtlich bleibt, liegen alle
+Verknüpfungen in **einem Ordner „SL“ auf dem Desktop** (2026-11-30 – vorher
+einzeln, das waren zu viele Symbole). Der Installer legt dort an:
 
 | Verknüpfung (Desktop + Startmenü) | Ziel |
 |---|---|
@@ -462,8 +464,8 @@ nicht.
 - Angelegt wird die Verknüpfung nur, wenn die Datei im ausgecheckten Tag existiert
   (erst ab dem ersten training1-Release, das sie enthält); sonst Hinweis im Bericht.
 
-Angelegt per `WScript.Shell`-COM-Objekt (`CreateShortcut`) auf dem Desktop des Benutzers
-(`[Environment]::GetFolderPath('Desktop')` – bei OneDrive-Umleitung nicht
+Angelegt per `WScript.Shell`-COM-Objekt (`CreateShortcut`) im Ordner `SL` auf dem Desktop
+des Benutzers (`[Environment]::GetFolderPath('Desktop')` – bei OneDrive-Umleitung nicht
 `%USERPROFILE%\Desktop`) und unter `%APPDATA%\Microsoft\Windows\Start Menu\Programs\4diac\`
 – keine Admin-Rechte nötig.
 
@@ -476,7 +478,10 @@ Namens (z. B. ein „4diac IDE.lnk“ einer privat installierten IDE) bleibt una
 der Installer nimmt dann einen anderen festen Namen mit dem Zusatz „(Schule)“, z. B.
 „4diac IDE (Schule).lnk“, und merkt sich diesen in der Liste. Aus der Liste entfernt er
 Verknüpfungen zu Trainings, die es nicht mehr gibt, und `--uninstall` löscht genau
-diese Verknüpfungen wieder (keine fremden). Durch
+diese Verknüpfungen wieder (keine fremden), danach den Ordner „SL“, wenn er leer ist.
+**Umzug in den Ordner:** Die einzelnen Desktop-Verknüpfungen älterer Versionen stehen in
+derselben Liste; beim nächsten Lauf (Installieren oder Aktualisieren) legt der Installer
+die neuen in „SL“ an und löscht die alten einzelnen – nur eigene, fremde bleiben. Durch
 `-data` öffnet jede **Trainings**-Verknüpfung direkt den richtigen Workspace, ohne
 Workspace-Auswahl; nur die allgemeine „4diac IDE“ zeigt bewusst die Auswahl.
 
@@ -1222,7 +1227,7 @@ derselbe entpackte Ordner – kein Sonderweg. **Kein Einzeiler** (`irm … | iex
 ungeprüft aus dem Netz aus).
 
 Beim ersten Start **kopiert sich der Installer nach `C:\ms\sl\installer\`** und legt auf
-dem Desktop und im Startmenü die Verknüpfung **„4diac Trainings-Installer“** (GUI) an
+dem Desktop (Ordner „SL“) und im Startmenü die Verknüpfung **„4diac Trainings-Installer“** (GUI) an
 (anfangs nur Startmenü – dort fand man ihn nicht und startete wieder aus „Downloads“).
 Danach braucht man das heruntergeladene ZIP nicht mehr, die Fertig-Meldung sagt, dass der
 entpackte Ordner gelöscht werden kann; Update, Neues Projekt usw. laufen über diese
@@ -1420,7 +1425,8 @@ Derzeit keine.
   (2026-11-17, siehe 3.2).
 - **Weitere Komponenten:** **keine** – kein VS Code, kein Wireshark, keine Treiber;
   ISO-Designer lädt jeder selbst (2026-11-13, siehe 6).
-- **Verknüpfungen:** Desktop **unbedingt** (plus Startmenü): „4diac Projekte“
+- **Verknüpfungen:** Desktop **unbedingt** (plus Startmenü), gesammelt im Ordner „SL“
+  (2026-11-30): „4diac Projekte“
   (`C:\ms\sl\prj`), „4diac IDE“ mit Workspace-Auswahl, je Training eine
   IDE-Verknüpfung und „logiBUS ELF-Verwaltung“ (2026-11-26) (siehe 2.5).
 - **Ein Manifest, keine Profile:** jeder bekommt alle Trainings-Repos (2026-11-26,

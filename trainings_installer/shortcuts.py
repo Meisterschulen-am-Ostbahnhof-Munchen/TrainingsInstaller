@@ -105,17 +105,36 @@ def resolve(planned: list[Shortcut], locations: dict[str, Path], owned: set[str]
 
 
 def apply(paths: Paths, m: dict, rep: Reporter) -> None:
-    locations = {"desktop": winsys.desktop_dir(), "start": winsys.start_menu_dir()}
+    folder = winsys.desktop_folder()
+    locations = {"desktop": folder, "start": winsys.start_menu_dir()}
     owned = _load_owned(paths)
     items, keep, warnings = resolve(plan(paths, m, rep), locations, owned)
     for w in warnings:
         rep.warn(w)
     winsys.create_shortcuts(items)
-    for old in owned - set(keep):   # Verknüpfungen zu Trainings, die es nicht mehr gibt
-        Path(old).unlink(missing_ok=True)
-    paths.shortcuts_json.write_text(json.dumps(sorted(keep), ensure_ascii=False, indent=1),
+    left = cleanup(owned - set(keep), rep)
+    paths.shortcuts_json.write_text(json.dumps(sorted(set(keep) | left), ensure_ascii=False, indent=1),
                                     encoding="utf-8")
-    rep.done(f"{len(items)} Verknüpfungen (Desktop + Startmenü)")
+    rep.done(f"{len(items)} Verknüpfungen (Desktop-Ordner „{folder.name}“ + Startmenü)")
+
+
+def cleanup(old: set[str], rep: Reporter) -> set[str]:
+    """Löscht eigene Verknüpfungen, die nicht mehr gebraucht werden – zu Trainings, die es
+    nicht mehr gibt, und die einzelnen auf dem Desktop von vor dem Ordner „SL“. Gibt die
+    zurück, die sich nicht löschen ließen (bleiben im Eigentum für den nächsten Lauf)."""
+    left: set[str] = set()
+    n = 0
+    for p in map(Path, sorted(old)):
+        try:
+            if p.exists():
+                p.unlink()
+                n += 1
+        except OSError as e:
+            left.add(str(p))
+            rep.warn(f"Alte Verknüpfung nicht gelöscht: {p} ({e})")
+    if n:
+        rep.info(f"{n} alte Verknüpfungen aufgeräumt")
+    return left
 
 
 # ------------------------------------------------------- Workspace-Liste der IDE

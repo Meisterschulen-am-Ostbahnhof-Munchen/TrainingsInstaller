@@ -176,6 +176,14 @@ def desktop_dir() -> Path:
     return Path(os.environ["USERPROFILE"]) / "Desktop"
 
 
+DESKTOP_FOLDER = "SL"
+
+
+def desktop_folder() -> Path:
+    """Ordner „SL“ auf dem Desktop – darin liegen alle Verknüpfungen des Installers."""
+    return desktop_dir() / DESKTOP_FOLDER
+
+
 def start_menu_dir() -> Path:
     return Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "4diac"
 
