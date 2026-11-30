@@ -167,6 +167,23 @@ class ShortcutTest(unittest.TestCase):
             winsys.remove_folder_if_empty(folder)
             self.assertFalse(folder.exists())
 
+    def test_folder_icon_prefers_school_icon_from_installer_copy(self):
+        with tempfile.TemporaryDirectory() as d:
+            paths = Paths(Path(d))
+            self.assertIsNone(shortcuts.folder_icon(paths))
+            paths.ide_exe.parent.mkdir(parents=True)
+            paths.ide_exe.write_text("x")
+            self.assertEqual(shortcuts.folder_icon(paths), paths.ide_exe)
+            ico = paths.installer / "trainings_installer" / "assets" / shortcuts.SL_ICON
+            ico.parent.mkdir(parents=True)
+            ico.write_bytes((ROOT / "trainings_installer" / "assets" / shortcuts.SL_ICON).read_bytes())
+            self.assertEqual(shortcuts.folder_icon(paths), ico)
+
+    def test_school_icon_is_valid_ico(self):
+        data = (ROOT / "trainings_installer" / "assets" / shortcuts.SL_ICON).read_bytes()
+        self.assertEqual(data[:4], bytes([0, 0, 1, 0]))   # ICONDIR, Typ 1 = Symbol
+        self.assertGreaterEqual(int.from_bytes(data[4:6], "little"), 4)   # mehrere Größen
+
     def test_plan_without_checkouts(self):
         with tempfile.TemporaryDirectory() as d:
             names = [s.name for s in shortcuts.plan(Paths(Path(d)), real_manifest())]
