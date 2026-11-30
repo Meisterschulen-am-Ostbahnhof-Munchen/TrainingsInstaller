@@ -184,6 +184,59 @@ def desktop_folder() -> Path:
     return desktop_dir() / DESKTOP_FOLDER
 
 
+FOLDER_INI = "desktop.ini"
+_ATTR_READONLY, _ATTR_HIDDEN, _ATTR_SYSTEM, _ATTR_NORMAL = 0x1, 0x2, 0x4, 0x80
+
+
+def _set_attrs(p: Path, add: int = 0, remove: int = 0) -> None:
+    if not IS_WINDOWS:
+        return
+    cur = ctypes.windll.kernel32.GetFileAttributesW(str(p))
+    if cur == 0xFFFFFFFF:
+        return
+    new = (cur | add) & ~remove
+    ctypes.windll.kernel32.SetFileAttributesW(str(p), new or _ATTR_NORMAL)
+
+
+def folder_ini_text(icon: Path, tip: str) -> str:
+    return f"[.ShellClassInfo]\r\nIconResource={icon},0\r\nInfoTip={tip}\r\n"
+
+
+def set_folder_icon(folder: Path, icon: Path, tip: str) -> bool:
+    """Ordnersymbol per desktop.ini (Explorer liest sie nur bei Ordner-Attribut
+    „schreibgeschützt“ und versteckter System-Datei). Gibt True zurück, wenn neu geschrieben."""
+    ini = folder / FOLDER_INI
+    text = folder_ini_text(icon, tip)
+    try:
+        with ini.open(encoding="utf-16", newline="") as f:
+            if f.read() == text:
+                return False
+    except (OSError, UnicodeError):
+        pass
+    _set_attrs(ini, remove=_ATTR_HIDDEN | _ATTR_SYSTEM | _ATTR_READONLY)   # sonst kein Überschreiben
+    ini.write_text(text, encoding="utf-16", newline="")
+    _set_attrs(ini, add=_ATTR_HIDDEN | _ATTR_SYSTEM)
+    _set_attrs(folder, add=_ATTR_READONLY)
+    if IS_WINDOWS:   # Explorer neu zeichnen lassen: SHCNE_UPDATEDIR, SHCNF_PATHW
+        ctypes.windll.shell32.SHChangeNotify(0x1000, 0x5, str(folder), None)
+    return True
+
+
+def remove_folder_if_empty(folder: Path) -> None:
+    """Löscht den Ordner, wenn außer unserer desktop.ini nichts drin ist."""
+    if not folder.is_dir():
+        return
+    rest = [p for p in folder.iterdir() if p.name.lower() != FOLDER_INI]
+    if rest:
+        return
+    ini = folder / FOLDER_INI
+    if ini.exists():
+        _set_attrs(ini, remove=_ATTR_HIDDEN | _ATTR_SYSTEM | _ATTR_READONLY)
+        ini.unlink()
+    _set_attrs(folder, remove=_ATTR_READONLY)
+    folder.rmdir()
+
+
 def start_menu_dir() -> Path:
     return Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "4diac"
 

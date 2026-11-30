@@ -145,6 +145,28 @@ class ShortcutTest(unittest.TestCase):
             owned = set(json.loads(paths.shortcuts_json.read_text(encoding="utf-8")))
             self.assertEqual(owned, {str(p) for p in made})
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows-Dateiattribute")
+    def test_folder_icon_and_removal(self):
+        import ctypes
+        attrs = ctypes.windll.kernel32.GetFileAttributesW
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / "SL"
+            folder.mkdir()
+            icon = Path(d) / "4diac-ide.exe"
+            self.assertTrue(winsys.set_folder_icon(folder, icon, "Tipp"))
+            self.assertFalse(winsys.set_folder_icon(folder, icon, "Tipp"))   # unverändert
+            self.assertTrue(winsys.set_folder_icon(folder, icon, "Neu"))      # versteckt überschreiben
+            ini = folder / "desktop.ini"
+            self.assertIn(f"IconResource={icon},0", ini.read_text(encoding="utf-16"))
+            self.assertEqual(attrs(str(ini)) & 0x6, 0x6)       # versteckt + System
+            self.assertEqual(attrs(str(folder)) & 0x1, 0x1)    # Ordner schreibgeschützt
+            (folder / "Fremd.lnk").write_text("f")
+            winsys.remove_folder_if_empty(folder)              # fremde Datei: bleibt
+            self.assertTrue(ini.exists())
+            (folder / "Fremd.lnk").unlink()
+            winsys.remove_folder_if_empty(folder)
+            self.assertFalse(folder.exists())
+
     def test_plan_without_checkouts(self):
         with tempfile.TemporaryDirectory() as d:
             names = [s.name for s in shortcuts.plan(Paths(Path(d)), real_manifest())]

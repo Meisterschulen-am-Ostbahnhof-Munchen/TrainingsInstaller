@@ -107,10 +107,8 @@ def _remove_shortcuts(paths: Paths, rep: Reporter) -> None:
             failed.append(str(p))
             rep.error(f"Verknüpfung nicht gelöscht: {p} ({e})")
     for folder in (winsys.start_menu_dir, winsys.desktop_folder):
-        try:   # nur leere Ordner – fremde Dateien darin bleiben samt Ordner
-            d = folder()
-            if d.is_dir() and not any(d.iterdir()):
-                d.rmdir()
+        try:   # nur leere Ordner (bis auf unsere desktop.ini) – fremde Dateien bleiben samt Ordner
+            winsys.remove_folder_if_empty(folder())
         except OSError:
             pass
     if failed:   # Eigentum merken, damit ein zweiter Lauf sie noch löschen darf

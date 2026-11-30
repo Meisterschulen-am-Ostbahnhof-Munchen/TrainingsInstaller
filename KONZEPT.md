@@ -384,7 +384,9 @@ org.eclipse.ui/windows.defender.startup.check.skip=true
 **Verknüpfungen – UNBEDINGT auf dem Desktop** (zusätzlich im Startmenü). Der Desktop
 ist für Schüler der schnellste Einstieg. Damit er übersichtlich bleibt, liegen alle
 Verknüpfungen in **einem Ordner „SL“ auf dem Desktop** (2026-11-30 – vorher
-einzeln, das waren zu viele Symbole). Der Installer legt dort an:
+einzeln, das waren zu viele Symbole). Der Ordner trägt das 4diac-Symbol (`desktop.ini` mit
+`IconResource=…\4diac-ide.exe,0`, versteckt + System, Ordner schreibgeschützt – so verlangt
+es der Explorer). Der Installer legt dort an:
 
 | Verknüpfung (Desktop + Startmenü) | Ziel |
 |---|---|
