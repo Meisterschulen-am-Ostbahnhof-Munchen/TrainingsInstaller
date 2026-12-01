@@ -384,9 +384,15 @@ org.eclipse.ui/windows.defender.startup.check.skip=true
 **Verknüpfungen – UNBEDINGT auf dem Desktop** (zusätzlich im Startmenü). Der Desktop
 ist für Schüler der schnellste Einstieg. Damit er übersichtlich bleibt, liegen alle
 Verknüpfungen in **einem Ordner „SL“ auf dem Desktop** (2026-11-30 – vorher
-einzeln, das waren zu viele Symbole). Der Ordner trägt das 4diac-Symbol (`desktop.ini` mit
-`IconResource=…\4diac-ide.exe,0`, versteckt + System, Ordner schreibgeschützt – so verlangt
-es der Explorer). Der Installer legt dort an:
+einzeln, das waren zu viele Symbole). Der Ordner trägt das **Zeichen der Meisterschulen am
+Ostbahnhof** (die Quadrate ohne Schriftzug, der in Symbolgröße nicht lesbar wäre; das Zeichen
+allein gibt es auch als Sticker). Die vier Blautöne stammen aus den Gestaltungsrichtlinien,
+S. 7, als RGB: 133/208/240, 0/158/224, 0/87/163, 23/41/131. Das Raster ist pixelgenau
+gezeichnet, scharf von 16 bis 256 Pixel, ohne Farb- oder Formänderung
+(`trainings_installer/assets/sl.ico`). Eingebunden per `desktop.ini` mit
+`IconResource=C:\ms\sl\installer\trainings_installer\assets\sl.ico,0`, versteckt + System,
+Ordner schreibgeschützt – so verlangt es der Explorer. Fehlt die Installer-Kopie noch, nimmt
+er das Symbol aus `4diac-ide.exe`. Der Installer legt dort an:
 
 | Verknüpfung (Desktop + Startmenü) | Ziel |
 |---|---|

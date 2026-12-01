@@ -15,6 +15,7 @@ from .paths import Paths
 from .report import Reporter
 
 INSTALLER_SHORTCUT = "4diac Trainings-Installer"
+SL_ICON = "sl.ico"   # Zeichen der Meisterschulen am Ostbahnhof, Farben laut Gestaltungsrichtlinien
 
 
 @dataclass
@@ -112,15 +113,27 @@ def apply(paths: Paths, m: dict, rep: Reporter) -> None:
     for w in warnings:
         rep.warn(w)
     winsys.create_shortcuts(items)
-    if paths.ide_exe.is_file():   # 4diac-Symbol für den Ordner „SL“
+    icon = folder_icon(paths)
+    if icon:
         try:
-            winsys.set_folder_icon(folder, paths.ide_exe, "4diac-Trainings: IDE, Projekte, Karten, Installer")
+            winsys.set_folder_icon(folder, icon, "Meisterschulen am Ostbahnhof – 4diac-Trainings: "
+                                                 "IDE, Projekte, Karten, Installer")
         except OSError as e:
             rep.warn(f"Ordnersymbol für „{folder.name}“ nicht gesetzt: {e}")
     left = cleanup(owned - set(keep), rep)
     paths.shortcuts_json.write_text(json.dumps(sorted(set(keep) | left), ensure_ascii=False, indent=1),
                                     encoding="utf-8")
     rep.done(f"{len(items)} Verknüpfungen (Desktop-Ordner „{folder.name}“ + Startmenü)")
+
+
+def folder_icon(paths: Paths) -> Path | None:
+    """Symbol für den Ordner „SL“: das Zeichen der Meisterschulen (assets/sl.ico) aus der
+    Installer-Kopie unter C:\\ms\\sl\\installer – nicht aus „Downloads“, das darf weg –,
+    sonst das 4diac-Symbol der IDE."""
+    for p in (paths.installer / "trainings_installer" / "assets" / SL_ICON, paths.ide_exe):
+        if p.is_file():
+            return p
+    return None
 
 
 def cleanup(old: set[str], rep: Reporter) -> set[str]:

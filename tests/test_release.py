@@ -34,6 +34,7 @@ class ReleaseZipTest(unittest.TestCase):
         for f in build_release.FILES:
             self.assertIn(f"TrainingsInstaller/{f}", names)
         self.assertIn("TrainingsInstaller/trainings_installer/__main__.py", names)
+        self.assertIn("TrainingsInstaller/trainings_installer/assets/sl.ico", names)   # Ordner „SL“
         self.assertTrue(all(n.startswith("TrainingsInstaller/") for n in names))
         self.assertFalse([n for n in names if "__pycache__" in n or n.endswith(".pyc")])
         self.assertFalse([n for n in names if "/tests/" in n or "/tools/" in n or "KONZEPT" in n])
