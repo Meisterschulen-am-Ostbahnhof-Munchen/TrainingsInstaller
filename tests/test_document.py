@@ -233,6 +233,24 @@ class PoolTest(unittest.TestCase):
         m["document_project"]["vt_render"] = dict(ok, url="https://example.com/vt-render.zip")
         self.assertTrue(any("vt_render.url" in p for p in manifest.validate(m)))
 
+    def test_vt_render_exe_preferred(self):
+        """Ab 0.1.12: vt_render_exe (offiziell) vor vt_render (Fork-ZIP für alte Installer)."""
+        d = real_manifest()["document_project"]
+        self.assertIs(manifest.vt_render_entry(d), d["vt_render_exe"])
+        self.assertIs(manifest.vt_render_entry({"vt_render": d["vt_render"]}), d["vt_render"])
+        self.assertIsNone(manifest.vt_render_entry({}))
+        m = copy.deepcopy(real_manifest())
+        m["document_project"]["vt_render_exe"]["url"] = "https://example.com/vt-render.exe"
+        self.assertTrue(any("vt_render_exe.url" in p for p in manifest.validate(m)))
+
+    def test_manifest_accepted_by_old_installers(self):
+        """Selbst-Update: Installer bis 0.1.10 prüfen das neue Manifest mit ihrer alten Regel –
+        'vt_render' muss das Fork-ZIP bleiben (KONZEPT.md 2.9)."""
+        url = real_manifest()["document_project"]["vt_render"]["url"]
+        self.assertTrue(url.startswith("https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/"
+                                       "AgIsoVirtualTerminal/releases/download/vt-render-v"), url)
+        self.assertTrue(url.endswith("-windows-x64.zip"), url)
+
 
 if __name__ == "__main__":
     unittest.main()

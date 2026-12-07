@@ -885,9 +885,14 @@ Inhaltsverzeichnis, Netzwerk- und Schnittstellenblätter mit Querverweisen). Es 
     aus `4diac_training1` (gleicher Tag).
   - `--vt-render`: **bringt der Installer mit** – `vt-render-<Version>-Windows.exe` aus dem
     offiziellen Release von Open-Agriculture/AgIsoVirtualTerminal (ab 1.8.0, eingeführt mit
-    #296), im Manifest `document_project.vt_render` (version, url, sha256), nach
-    `tools\vt-render\vt-render.exe`. Bis 1.8.0 kam es als ZIP `vt-render-v…` aus dem Fork;
-    der Installer kann beides. Ohne `vt-render` gibt es nur die Tabellen.
+    #296), im Manifest `document_project.vt_render_exe` (version, url, sha256), nach
+    `tools\vt-render\vt-render.exe`. Ohne `vt-render` gibt es nur die Tabellen.
+  - `document_project.vt_render` bleibt **dauerhaft** auf dem Fork-ZIP `vt-render-v1.0.0`
+    (Release im Fork nie löschen): Installer bis 0.1.10 prüfen beim Selbst-Update das
+    NEUE Manifest mit ihrer ALTEN Regel, die nur dieses ZIP kennt – 0.1.11 hatte den
+    Eintrag umgestellt, damit scheiterte das Selbst-Update (behoben in 0.1.12). Ab 0.1.12
+    gilt `vt_render_exe` vor `vt_render`. `tools/check_manifest.py` prüft das Manifest
+    deshalb zusätzlich mit `manifest.py` jedes veröffentlichten Installer-Tags.
 - `--uninstall`: `dokumentation\` folgt der Entscheidung für `prj\` (behalten bzw. löschen).
 
 ### 2.10 Firmware aufspielen (entschieden 2026-11-29)

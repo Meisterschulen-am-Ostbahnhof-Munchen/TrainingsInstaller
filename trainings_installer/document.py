@@ -25,7 +25,7 @@ from pathlib import Path
 
 from . import repos, winsys
 from .download import fetch
-from .manifest import url_filename
+from .manifest import url_filename, vt_render_entry
 from .paths import Paths
 from .report import Reporter
 
@@ -134,7 +134,7 @@ def _packages(paths: Paths, m: dict, rep: Reporter) -> None:
 
 
 def vt_render_ok(paths: Paths, m: dict) -> bool:
-    e = m["document_project"].get("vt_render")
+    e = vt_render_entry(m["document_project"])
     if not e:
         return True
     f = vt_render_dir(paths) / "VERSION.ms-sl"
@@ -144,7 +144,7 @@ def vt_render_ok(paths: Paths, m: dict) -> bool:
 def _vt_render(paths: Paths, m: dict, rep: Reporter) -> None:
     """vt-render.exe nach tools/vt-render: offizielles AgIsoVirtualTerminal-Release (nackte .exe)
     oder früheres Fork-Release (ZIP)."""
-    e = m["document_project"].get("vt_render")
+    e = vt_render_entry(m["document_project"])
     if not e:
         return
     if vt_render_ok(paths, m):
