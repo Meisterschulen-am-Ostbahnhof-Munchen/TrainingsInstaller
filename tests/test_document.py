@@ -196,6 +196,33 @@ class PoolTest(unittest.TestCase):
         self.assertTrue(document.vt_render_ok(paths, m))
         self.assertFalse((paths.tools / "boese.exe").exists())
 
+    def test_vt_render_install_plain_exe(self):
+        """Offizielles Release ab 1.8.0: vt-render-<Version>-Windows.exe ohne ZIP."""
+        import hashlib
+        from trainings_installer.report import Reporter
+        exe = Path(self.tmp.name) / "vt-render-1.8.0-Windows.exe"
+        exe.write_bytes(b"MZ-upstream")
+        sha = hashlib.sha256(exe.read_bytes()).hexdigest()
+        m = {"document_project": {"vt_render": {"version": "1.8.0", "url": exe.as_uri(), "sha256": sha}}}
+        paths = Paths(Path(self.tmp.name) / "sl")
+        paths.ensure()
+        document._vt_render(paths, m, Reporter())
+        self.assertEqual(document.vt_render_exe(paths).read_bytes(), b"MZ-upstream")
+        self.assertTrue(document.vt_render_ok(paths, m))
+
+    def test_manifest_vt_render_upstream_url(self):
+        m = copy.deepcopy(real_manifest())
+        base = "https://github.com/Open-Agriculture/AgIsoVirtualTerminal/releases/download/"
+        ok = {"version": "1.8.0", "sha256": "a" * 64, "url": base + "1.8.0/vt-render-1.8.0-Windows.exe"}
+        m["document_project"]["vt_render"] = ok
+        self.assertEqual(manifest.validate(m), [])
+        for bad in (base + "1.8.0/vt-render-1.7.0-Windows.exe",          # Version passt nicht
+                    base + "1.8.0/AgISOVirtualTerminal-1.8.0-win64.exe",  # falsches Asset
+                    "https://github.com/someone/AgIsoVirtualTerminal/releases/download/"
+                    "1.8.0/vt-render-1.8.0-Windows.exe"):
+            m["document_project"]["vt_render"] = dict(ok, url=bad)
+            self.assertTrue(any("vt_render.url" in p for p in manifest.validate(m)), bad)
+
     def test_manifest_vt_render_checked(self):
         m = copy.deepcopy(real_manifest())
         ok = {"version": "vt-render-v1.0.0", "sha256": "a" * 64,

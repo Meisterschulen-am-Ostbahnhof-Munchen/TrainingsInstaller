@@ -104,9 +104,9 @@
       }
     ],
     "vt_render": {
-      "version": "vt-render-v1.0.0",
-      "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/AgIsoVirtualTerminal/releases/download/vt-render-v1.0.0/vt-render-vt-render-v1.0.0-windows-x64.zip",
-      "sha256": "f6c79b506ea4c7c9bdb3c66eae1bf1c55faf0c7996bd89d1e7673d1d14c68a3a"
+      "version": "1.8.0",
+      "url": "https://github.com/Open-Agriculture/AgIsoVirtualTerminal/releases/download/1.8.0/vt-render-1.8.0-Windows.exe",
+      "sha256": "2f9408a5a42d03fedb808da62bd4df2165c54dd3833a3929c663ea2c2180171e"
     }
   },
   "repos": {

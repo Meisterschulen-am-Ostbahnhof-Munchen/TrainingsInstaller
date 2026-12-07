@@ -182,12 +182,24 @@ def _validate_document(d, python_version: str) -> list[str]:
         if isinstance(v.get("sha256"), str) and not SHA_RE.match(v["sha256"]):
             p.append("'document_project.vt_render.sha256' ist keine SHA256")
         url = v.get("url")
-        if isinstance(url, str) and not (
-                url.startswith("https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/AgIsoVirtualTerminal"
-                               "/releases/download/vt-render-v") and url.endswith("-windows-x64.zip")):
-            p.append("'document_project.vt_render.url' muss das Windows-Release vt-render-v… "
-                     "aus dem AgIsoVirtualTerminal-Fork sein")
+        if isinstance(url, str) and not vt_render_url_ok(url):
+            p.append("'document_project.vt_render.url' muss vt-render-<Version>-Windows.exe aus einem "
+                     "Release von Open-Agriculture/AgIsoVirtualTerminal sein (oder vt-render-v… aus dem Fork)")
     return p
+
+
+VT_RENDER_UPSTREAM = "https://github.com/Open-Agriculture/AgIsoVirtualTerminal/releases/download/"
+VT_RENDER_FORK = ("https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/AgIsoVirtualTerminal"
+                  "/releases/download/vt-render-v")
+
+
+def vt_render_url_ok(url: str) -> bool:
+    """Offizielles Release (…/download/<Version>/vt-render-<Version>-Windows.exe, ab 1.8.0)
+    oder das frühere Fork-Release (…/vt-render-v…-windows-x64.zip)."""
+    if url.startswith(VT_RENDER_UPSTREAM):
+        parts = url[len(VT_RENDER_UPSTREAM):].split("/")
+        return len(parts) == 2 and parts[1] == f"vt-render-{parts[0]}-Windows.exe"
+    return url.startswith(VT_RENDER_FORK) and url.endswith("-windows-x64.zip")
 
 
 def check_firmware_sync(m: dict, firmware_json: dict) -> list[str]:
