@@ -173,19 +173,36 @@ def _validate_document(d, python_version: str) -> list[str]:
         if not wheel_fits(url_filename(url), python_version):
             p.append(f"'document_project.packages[{i}]': {url_filename(url)} passt nicht zu "
                      f"Python {python_version} (Windows x64)")
-    if "vt_render" in d:   # optional: Bilder der Bedienoberfläche
-        v = d["vt_render"]
+    for key in VT_RENDER_KEYS:   # optional: Bilder der Bedienoberfläche
+        if key not in d:
+            continue
+        v = d[key]
         if not isinstance(v, dict):
-            return p + ["'document_project.vt_render' muss ein Objekt sein"]
-        p += [f"'document_project.vt_render.{f}' fehlt" for f in ("version", "url", "sha256")
+            p.append(f"'document_project.{key}' muss ein Objekt sein")
+            continue
+        p += [f"'document_project.{key}.{f}' fehlt" for f in ("version", "url", "sha256")
               if not isinstance(v.get(f), str) or not v[f]]
         if isinstance(v.get("sha256"), str) and not SHA_RE.match(v["sha256"]):
-            p.append("'document_project.vt_render.sha256' ist keine SHA256")
+            p.append(f"'document_project.{key}.sha256' ist keine SHA256")
         url = v.get("url")
         if isinstance(url, str) and not vt_render_url_ok(url):
-            p.append("'document_project.vt_render.url' muss vt-render-<Version>-Windows.exe aus einem "
+            p.append(f"'document_project.{key}.url' muss vt-render-<Version>-Windows.exe aus einem "
                      "Release von Open-Agriculture/AgIsoVirtualTerminal sein (oder vt-render-v… aus dem Fork)")
     return p
+
+
+# Installer bis 0.1.10 prüfen beim Selbst-Update das NEUE Manifest mit ihrer alten Regel:
+# 'vt_render' muss dort das Fork-ZIP sein. Ab 0.1.12 gilt 'vt_render_exe' (offizielles
+# Release), 'vt_render' bleibt nur für diese Prüfung stehen (KONZEPT.md 2.9).
+VT_RENDER_KEYS = ("vt_render_exe", "vt_render")
+
+
+def vt_render_entry(d: dict) -> dict | None:
+    """Der vt-render-Eintrag, den dieser Installer benutzt: vt_render_exe vor vt_render."""
+    for key in VT_RENDER_KEYS:
+        if d.get(key):
+            return d[key]
+    return None
 
 
 VT_RENDER_UPSTREAM = "https://github.com/Open-Agriculture/AgIsoVirtualTerminal/releases/download/"

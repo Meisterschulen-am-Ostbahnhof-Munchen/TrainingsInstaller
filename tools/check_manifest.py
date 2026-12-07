@@ -2,7 +2,8 @@
 
 Ein Manifest darf nur veröffentlicht werden, wenn alle Tags stimmen (KONZEPT.md 2.7, 3.2):
 
-  1. Aufbau gültig (gleiche Prüfung wie im Installer)
+  1. Aufbau gültig (gleiche Prüfung wie im Installer) – auch mit der Prüfung jedes früheren
+     Installer-Release: Beim Selbst-Update prüft der ALTE Installer das NEUE Manifest
   2. Jedes Repo ist öffentlich erreichbar und hat den Tag aus dem Manifest
   3. Alle Repos stehen auf demselben Tag wie 4diac_training1
   4. Der Ordner <workspace>/.lib ist in jedem Repo identisch mit training1
@@ -24,6 +25,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
+import re
+import tempfile
 import json
 import os
 import subprocess
@@ -100,6 +104,32 @@ def exists_in_tag(repo: str, tag: str, path: str) -> bool:
         return False
 
 
+INSTALLER_REPO = "Meisterschulen-am-Ostbahnhof-Munchen/TrainingsInstaller"
+
+
+def released_validators() -> list[tuple[str, object]]:
+    """(Tag, validate) für jedes veröffentlichte Installer-Release mit Selbst-Update."""
+    r = subprocess.run(["git", "ls-remote", "--tags", f"https://github.com/{INSTALLER_REPO}.git"],
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip() or "git ls-remote fehlgeschlagen")
+    tags = sorted({m.group(1) for m in re.finditer(r"refs/tags/(v\d+\.\d+\.\d+)$", r.stdout, re.M)},
+                  key=lambda t: tuple(int(x) for x in t[1:].split(".")))
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for tag in tags:
+            if not exists_in_tag(INSTALLER_REPO, tag, "trainings_installer/selfupdate.py"):
+                continue   # vor 0.1.2: kein Selbst-Update
+            with http(f"https://raw.githubusercontent.com/{INSTALLER_REPO}/{tag}/trainings_installer/manifest.py") as f:
+                src = Path(tmp) / f"manifest_{tag.replace('.', '_')}.py"
+                src.write_bytes(f.read())
+            spec = importlib.util.spec_from_file_location(src.stem, src)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            out.append((tag, mod.validate))
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("manifest", nargs="?", default=str(ROOT / "manifest.json"))
@@ -120,6 +150,17 @@ def main() -> int:
     if errors:
         return report(errors)
     ok("manifest.json gültig")
+    try:
+        old = released_validators()
+        for tag, validate in old:
+            for p in validate(m):
+                fail(f"Installer {tag} lehnt das Manifest beim Selbst-Update ab: {p}")
+        if old and not errors:
+            ok(f"auch für das Selbst-Update der Installer {old[0][0]} … {old[-1][0]} gültig")
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as ex:
+        fail(f"Prüfung der früheren Installer-Releases nicht möglich ({ex})")
+    if errors:
+        return report(errors)
 
     t1 = m["repos"]["4diac_training1"]["ref"]
     print(f"2./3. Tags (alle müssen {t1} sein)")
@@ -251,20 +292,22 @@ def main() -> int:
                         ok(f"{name}: erreichbar (SHA256 nur mit --full)")
             except urllib.error.URLError as ex:
                 fail(f"{name}: nicht erreichbar ({ex})")
-        if "vt_render" in d:
-            e = d["vt_render"]
+        for key in mf.VT_RENDER_KEYS:
+            if key not in d:
+                continue
+            e = d[key]
             if f"/download/{e['version']}/" not in e["url"]:
-                fail(f"vt-render: URL passt nicht zur Version {e['version']}")
+                fail(f"{key}: URL passt nicht zur Version {e['version']}")
             try:
                 if args.full:
                     sha, _ = sha256_url(e["url"])
                     (ok if sha == e["sha256"] else fail)(
-                        f"vt-render {e['version']}: SHA256" + ("" if sha == e["sha256"] else f" {sha[:12]}… ≠ Manifest"))
+                        f"{key} {e['version']}: SHA256" + ("" if sha == e["sha256"] else f" {sha[:12]}… ≠ Manifest"))
                 else:
                     with http(e["url"], method="HEAD"):
-                        ok(f"vt-render {e['version']}: erreichbar (SHA256 nur mit --full)")
+                        ok(f"{key} {e['version']}: erreichbar (SHA256 nur mit --full)")
             except urllib.error.URLError as ex:
-                fail(f"vt-render: {e['url']} nicht erreichbar ({ex})")
+                fail(f"{key}: {e['url']} nicht erreichbar ({ex})")
 
     if "esptool" in m:
         e = m["esptool"]
