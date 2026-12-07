@@ -883,10 +883,11 @@ Inhaltsverzeichnis, Netzwerk- und Schnittstellenblätter mit Querverweisen). Es 
     `--pool keiner` schaltet ab.
   - `--pool-scripts`: `scripts_central` mit `list_mask_objects.py` aus dem eigenen Repo, sonst
     aus `4diac_training1` (gleicher Tag).
-  - `--vt-render`: **bringt der Installer mit** – Windows-Release `vt-render-v…` aus dem
-    AgIsoVirtualTerminal-Fork (Workflow `vt-render-release.yml`, Builds für Windows, Linux,
-    macOS mit `SHA256SUMS`), im Manifest `document_project.vt_render` (version, url, sha256),
-    entpackt nach `tools\vt-render\`. Ohne `vt-render` gibt es nur die Tabellen.
+  - `--vt-render`: **bringt der Installer mit** – `vt-render-<Version>-Windows.exe` aus dem
+    offiziellen Release von Open-Agriculture/AgIsoVirtualTerminal (ab 1.8.0, eingeführt mit
+    #296), im Manifest `document_project.vt_render` (version, url, sha256), nach
+    `tools\vt-render\vt-render.exe`. Bis 1.8.0 kam es als ZIP `vt-render-v…` aus dem Fork;
+    der Installer kann beides. Ohne `vt-render` gibt es nur die Tabellen.
 - `--uninstall`: `dokumentation\` folgt der Entscheidung für `prj\` (behalten bzw. löschen).
 
 ### 2.10 Firmware aufspielen (entschieden 2026-11-29)

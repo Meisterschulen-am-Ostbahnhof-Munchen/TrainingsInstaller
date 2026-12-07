@@ -142,7 +142,8 @@ def vt_render_ok(paths: Paths, m: dict) -> bool:
 
 
 def _vt_render(paths: Paths, m: dict, rep: Reporter) -> None:
-    """vt-render.exe (Release aus dem AgIsoVirtualTerminal-Fork) nach tools/vt-render."""
+    """vt-render.exe nach tools/vt-render: offizielles AgIsoVirtualTerminal-Release (nackte .exe)
+    oder früheres Fork-Release (ZIP)."""
     e = m["document_project"].get("vt_render")
     if not e:
         return
@@ -156,11 +157,14 @@ def _vt_render(paths: Paths, m: dict, rep: Reporter) -> None:
     if neu.exists():
         shutil.rmtree(neu)
     neu.mkdir(parents=True)
-    with zipfile.ZipFile(archive) as z:
-        for info in z.infolist():
-            name = info.filename.rsplit("/", 1)[-1]
-            if not info.is_dir() and name in ("vt-render.exe", "README.md", "LICENSE", "VERSION.txt"):
-                (neu / name).write_bytes(z.read(info))
+    if archive.suffix.lower() == ".exe":
+        shutil.copyfile(archive, neu / "vt-render.exe")
+    else:
+        with zipfile.ZipFile(archive) as z:
+            for info in z.infolist():
+                name = info.filename.rsplit("/", 1)[-1]
+                if not info.is_dir() and name in ("vt-render.exe", "README.md", "LICENSE", "VERSION.txt"):
+                    (neu / name).write_bytes(z.read(info))
     if not (neu / "vt-render.exe").is_file():
         shutil.rmtree(neu)
         raise DocumentError(f"{archive.name} enthält kein vt-render.exe")
