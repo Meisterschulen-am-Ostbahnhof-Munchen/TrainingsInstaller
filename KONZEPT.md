@@ -400,6 +400,7 @@ er das Symbol aus `4diac-ide.exe`. Der Installer legt dort an:
 | „4diac IDE“ | 4diac IDE mit Workspace-Auswahl (siehe unten) |
 | „4diac – Training 1“, „4diac – Slurry Tanker AX“ … (je Training und je `--new-project`) | 4diac IDE mit dem Workspace des Trainings (siehe unten) |
 | „logiBUS ELF-Verwaltung“ | grafische ELF-Verwaltung aus `4diac_training1` (siehe unten) |
+| „logiBUS Gerät“ | Weboberfläche des Geräts `http://logibus.local/` im Standard-Browser (`explorer.exe <URL>`) |
 
 Zusätzlich **„4diac IDE“** (Desktop + Startmenü) ohne festen Workspace: Sie zeigt beim
 Start die Workspace-Auswahl („4diac IDE Launcher“). Damit dort nicht

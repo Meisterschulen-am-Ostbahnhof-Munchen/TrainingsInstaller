@@ -15,6 +15,8 @@ from .paths import Paths
 from .report import Reporter
 
 INSTALLER_SHORTCUT = "4diac Trainings-Installer"
+LOGIBUS_SHORTCUT = "logiBUS Gerät"
+LOGIBUS_URL = "http://logibus.local/"   # Weboberfläche des Geräts (wie ota.DEFAULT_HOST)
 SL_ICON = "sl.ico"   # Zeichen der Meisterschulen am Ostbahnhof, Farben laut Gestaltungsrichtlinien
 
 
@@ -65,6 +67,8 @@ def plan(paths: Paths, m: dict, rep: Reporter | None = None) -> list[Shortcut]:
     for proj in repos.own_projects(paths, m):
         out.append(Shortcut(f"4diac – {proj.name}", ide,
                             _ide_args(paths, str(proj / tpl["workspace"])), str(paths.ide)))
+    out.append(Shortcut(LOGIBUS_SHORTCUT, "explorer.exe", LOGIBUS_URL, str(paths.root),
+                        description="Weboberfläche des logiBUS-Geräts im Browser"))
     out.append(Shortcut(
         INSTALLER_SHORTCUT, "powershell.exe",
         f'-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{paths.installer / "install.ps1"}"',

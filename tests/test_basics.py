@@ -187,7 +187,14 @@ class ShortcutTest(unittest.TestCase):
     def test_plan_without_checkouts(self):
         with tempfile.TemporaryDirectory() as d:
             names = [s.name for s in shortcuts.plan(Paths(Path(d)), real_manifest())]
-            self.assertEqual(names, ["4diac Projekte", "4diac IDE", shortcuts.INSTALLER_SHORTCUT])
+            self.assertEqual(names, ["4diac Projekte", "4diac IDE", shortcuts.LOGIBUS_SHORTCUT,
+                                     shortcuts.INSTALLER_SHORTCUT])
+
+    def test_logibus_shortcut_opens_browser(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = next(s for s in shortcuts.plan(Paths(Path(d)), real_manifest())
+                     if s.name == shortcuts.LOGIBUS_SHORTCUT)
+            self.assertEqual((s.target, s.args), ("explorer.exe", "http://logibus.local/"))
 
 
 if __name__ == "__main__":
