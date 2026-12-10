@@ -965,6 +965,24 @@ GUI-Knopf **„Firmware aufspielen“** bzw. `--flash <Target> [--port COMx]`
   Zwischenablage (+ `ota.stream` in `/deviceinfo/`) und `app.board` (Commit 651f1da0,
   noch nicht gebaut). Bis dahin: USB.
 
+### 2.11 Ordner ersetzen trotz Sperren (entschieden 2026-12-10)
+
+**Anlass:** 0.1.12 auf zwei Schul-PCs: „Firmware ablegen: [WinError 5] Zugriff verweigert:
+…\firmware\ESP32P4_NodeISO20“ und „Projekt-Dokumentation: [WinError 5] … tools\vt-render(.neu)“.
+Bisher wurde der alte Ordner erst gelöscht (`shutil.rmtree`) und dann der neue umbenannt –
+eine Sperre mittendrin (Virenscanner prüft die frische `.exe`, Explorer-Fenster im Ordner,
+Indexdienst) ließ den alten Stand **halb gelöscht** zurück.
+
+**Jetzt (`ordner.py`, für Firmware, vt-render, Git, IDE, esptool, Werkzeug-Repos,
+Einzelkarten, Selbst-Update, Deinstallieren):**
+1. Alten Ordner zur Seite umbenennen (`<ziel>.alt`), dann neuen an seine Stelle, dann
+   `<ziel>.alt` löschen. Klappt ein Schritt nicht, bleibt der alte Stand vollständig.
+2. Jeder Schritt mit Wiederholungen (≈ 4 s) für kurze Sperren; schreibgeschützte Dateien
+   werden mitgelöscht.
+3. Bleibt die Sperre: Meldung „<Ordner> ist gesperrt – ein Explorer-Fenster oder Programm,
+   das darin etwas geöffnet hat, schließen und „Installieren / Reparieren“ erneut starten;
+   der bisherige Stand bleibt“. Reste `<ziel>.alt*` räumt der nächste Lauf weg.
+
 ## 3. Architektur (Vorschlag)
 
 ### 3.1 Henne-Ei-Problem
