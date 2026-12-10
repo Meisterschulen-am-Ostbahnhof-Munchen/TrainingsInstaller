@@ -15,6 +15,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
+from . import ordner
 from .download import fetch, sha256_file
 from .manifest import url_filename
 from .paths import Paths
@@ -91,17 +92,16 @@ def _install_archive(paths: Paths, d: Path, a: dict, owned: set[str], rep: Repor
     rep.info(f"Lade {archive.name} …")
     fetch(a["url"], archive, a["sha256"], rep.progress)
     tmp = d / (".neu-" + top)
-    shutil.rmtree(tmp, ignore_errors=True)
+    ordner.remove(tmp)
     tmp.mkdir(parents=True)
     try:
         count = _extract(archive, tmp, top)
         (tmp / top / ARCHIVE_MARK).write_text(a["sha256"], encoding="ascii")
         owned.add(key)
         _write_owned(d, owned)   # vor dem Tausch merken: auch bei Abbruch als eigen erkennbar
-        shutil.rmtree(d / top, ignore_errors=True)
-        (tmp / top).rename(d / top)
+        ordner.replace(tmp / top, d / top)
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        ordner.remove_quiet(tmp)
     rep.info(f"{count} Einzelkarten nach {d / top} entpackt")
     return True
 

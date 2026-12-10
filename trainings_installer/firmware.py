@@ -9,6 +9,7 @@ import json
 import shutil
 from pathlib import Path
 
+from . import ordner
 from .download import fetch, sha256_file
 from .manifest import check_firmware_sync
 from .paths import Paths
@@ -67,9 +68,7 @@ def prepare(paths: Paths, m: dict, rep: Reporter) -> tuple[Path, dict] | None:
 
 
 def activate(paths: Paths, neu: Path, data: dict, rep: Reporter) -> None:
-    if paths.firmware.exists():
-        shutil.rmtree(paths.firmware)
-    neu.rename(paths.firmware)
+    ordner.replace(neu, paths.firmware)
     rep.done(f"Firmware {data.get('build')} abgelegt in {paths.firmware}")
     # Projekte und ELFs passen nur zu genau dieser Firmware (KONZEPT 2.7) – der Installer
     # flasht nicht, also deutlich im Bericht erinnern

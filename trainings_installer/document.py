@@ -23,7 +23,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from . import repos, winsys
+from . import ordner, repos, winsys
 from .download import fetch
 from .manifest import url_filename, vt_render_entry
 from .paths import Paths
@@ -97,17 +97,11 @@ def _repo(paths: Paths, e: dict, rep: Reporter) -> None:
         return
     neu = d.with_name(d.name + ".neu")
     for p in (neu, d):
-        if p.exists():
-            shutil.rmtree(p, onerror=_force_remove)
+        ordner.remove(p)
     rep.info(f"Klone {d.name} ({e['ref']}) …")
     repos.git(paths, "-c", "advice.detachedHead=false", "clone", "--branch", e["ref"], e["url"], str(neu))
-    neu.rename(d)
+    ordner.replace(neu, d)
     rep.done(f"{d.name} ({e['ref']}) geklont")
-
-
-def _force_remove(func, path, _exc) -> None:
-    os.chmod(path, 0o666)   # Git-Objekte sind schreibgeschützt
-    func(path)
 
 
 def _packages(paths: Paths, m: dict, rep: Reporter) -> None:
@@ -154,8 +148,7 @@ def _vt_render(paths: Paths, m: dict, rep: Reporter) -> None:
     if fetch(e["url"], archive, e["sha256"], rep.progress):
         rep.info(f"{archive.name} geladen, SHA256 geprüft")
     neu = paths.tools / "vt-render.neu"
-    if neu.exists():
-        shutil.rmtree(neu)
+    ordner.remove(neu)
     neu.mkdir(parents=True)
     if archive.suffix.lower() == ".exe":
         shutil.copyfile(archive, neu / "vt-render.exe")
@@ -166,12 +159,10 @@ def _vt_render(paths: Paths, m: dict, rep: Reporter) -> None:
                 if not info.is_dir() and name in ("vt-render.exe", "README.md", "LICENSE", "VERSION.txt"):
                     (neu / name).write_bytes(z.read(info))
     if not (neu / "vt-render.exe").is_file():
-        shutil.rmtree(neu)
+        ordner.remove_quiet(neu)
         raise DocumentError(f"{archive.name} enthält kein vt-render.exe")
     (neu / "VERSION.ms-sl").write_text(e["sha256"], encoding="ascii")
-    if vt_render_dir(paths).exists():
-        shutil.rmtree(vt_render_dir(paths))
-    neu.rename(vt_render_dir(paths))
+    ordner.replace(neu, vt_render_dir(paths))
     rep.done(f"vt-render {e['version']} installiert")
 
 

@@ -13,13 +13,11 @@ Beenden weg.
 from __future__ import annotations
 
 import os
-import shutil
-import stat
 import subprocess
 import tempfile
 from pathlib import Path
 
-from . import repos, usbtreiber, winsys
+from . import ordner, repos, usbtreiber, winsys
 from .paths import Paths
 from .repos import GitError, git
 from .report import Reporter
@@ -30,13 +28,7 @@ class UninstallError(Exception):
 
 
 def _rmtree(p: Path) -> None:
-    def onerror(func, path, _exc):   # Git-Objekte sind schreibgeschützt
-        os.chmod(path, stat.S_IWRITE)
-        func(path)
-    if p.is_dir():
-        shutil.rmtree(p, onerror=onerror)
-    elif p.exists():
-        p.unlink()
+    ordner.remove(p)
 
 
 IGNORE_PARTS = {".metadata", "__pycache__"}   # IDE-Zwischenspeicher, kein Schülerwerk
@@ -187,7 +179,7 @@ def uninstall(rep: Reporter, paths: Paths | None = None, remove_projects: bool |
     rep.step("Ordner löschen")
     now = [paths.firmware, paths.firmware.with_name("firmware.neu"), paths.downloads,
            paths.root / "installer.neu", paths.root / "installer.neu.tmp",
-           paths.root / "installer.alt", paths.root / "installer.tmp",
+           paths.root / "installer.alt", paths.root / "installer.tmp", *ordner.leftovers(paths.firmware),
            usbtreiber.page_path(paths), paths.root / usbtreiber.MARKER]
     if m.get("task_cards"):
         now.append(paths.root / m["task_cards"]["target"])

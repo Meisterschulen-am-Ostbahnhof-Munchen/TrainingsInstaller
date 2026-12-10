@@ -9,7 +9,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from . import winsys
+from . import ordner, winsys
 from .download import fetch
 from .manifest import url_filename
 from .paths import Paths
@@ -33,13 +33,11 @@ def installed_version(folder: Path) -> str:
 
 
 def _rmtree(p: Path) -> None:
-    if p.exists():
-        shutil.rmtree(p)
+    ordner.remove(p)
 
 
 def _swap(new: Path, target: Path) -> None:
-    _rmtree(target)
-    new.rename(target)
+    ordner.replace(new, target)
 
 
 def _download(paths: Paths, entry: dict, rep: Reporter) -> Path:
