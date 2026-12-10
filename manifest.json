@@ -11,9 +11,9 @@
     "sha256": "d6da9c33a32cf111e1d52b91392c83ea6a808545b646e0557f66cb6d9ee76785"
   },
   "fordiac_ide": {
-    "version": "3.4.0-milestone-2026-11-05_2214",
-    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-milestone/releases/download/4diac-ide_3.4.0_milestone_2026-11-05_2214/4diac-ide_3.4.0-win32.win32.x86_64_milestone_2026-11-05_2214.zip",
-    "sha256": "e6f821ddeb60cb06258292c76a80a36eaf456d6f31f7c679d899ca00b56269c9",
+    "version": "3.4.0",
+    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-latest/releases/download/4diac-ide_3.4.0/4diac-ide_3.4.0-win32.win32.x86_64.zip",
+    "sha256": "16f512606be76914b9904236c5abd4fd3fbdc904276ab683f10601d8699d6df8",
     "delete_after_extract": [
       "4diac-ide/typelibrary"
     ]
