@@ -24,7 +24,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import manifest
+from . import manifest, ordner
 from .download import USER_AGENT, DownloadError, fetch
 from .paths import Paths
 from .report import Reporter, log
@@ -179,8 +179,7 @@ def prepare(paths: Paths, rel: Release, rep: Reporter) -> Path:
     neu = paths.root / "installer.neu"
     tmp = paths.root / "installer.neu.tmp"
     for d in (tmp, neu):
-        if d.exists():
-            shutil.rmtree(d)
+        ordner.remove(d)
     try:
         tmp.mkdir()
         _extract(zip_path, tmp)
