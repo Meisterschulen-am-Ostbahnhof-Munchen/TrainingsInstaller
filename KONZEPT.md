@@ -403,6 +403,7 @@ er das Symbol aus `4diac-ide.exe`. Der Installer legt dort an:
 | „4diac – Training 1“, „4diac – Slurry Tanker AX“ … (je Training und je `--new-project`) | 4diac IDE mit dem Workspace des Trainings (siehe unten) |
 | „logiBUS ELF-Verwaltung“ | grafische ELF-Verwaltung aus `4diac_training1` (siehe unten) |
 | „logiBUS Gerät“ | Weboberfläche des Geräts `http://logibus.local/` im Standard-Browser (`explorer.exe <URL>`) |
+| „USB-Treiber herunterladen“ | `C:\ms\sl\USB-Treiber.html`: Download-Links Silabs CP210x / FTDI und Anleitung (2.10) |
 
 Zusätzlich **„4diac IDE“** (Desktop + Startmenü) ohne festen Workspace: Sie zeigt beim
 Start die Workspace-Auswahl („4diac IDE Launcher“). Damit dort nicht
@@ -911,6 +912,14 @@ GUI-Knopf **„Firmware aufspielen“** bzw. `--flash <Target> [--port COMx]`
   Keine Python-Wheels: esptool gibt es nur als Quellpaket, seine Abhängigkeiten sind teils
   kompiliert. Die Manifest-Prüfung (Abschnitt 10) prüft URL und SHA256; esptool muss
   `esp32s31` kennen (ESP-IDF 6.0.x).
+- **USB-Treiber** (entschieden 2026-12-10, `usbtreiber.py`): Silabs CP210x Universal
+  Windows Driver und FTDI VCP (WHQL). Silabs und FTDI antworten automatischen Downloads mit
+  HTTP 403, und die Silabs-Lizenz erlaubt keine Weitergabe unveränderter Pakete – deshalb
+  **lädt der Browser**: Beim ersten Installieren öffnet der Installer die beiden ZIP-Links im
+  Standard-Browser (Merker `C:\ms\sl\usb-treiber.geoeffnet`), dazu
+  `C:\ms\sl\USB-Treiber.html` (Links + Anleitung) als Verknüpfung „USB-Treiber
+  herunterladen“. Installieren braucht Admin-Rechte: Lehrkraft, `pnputil /add-driver … /install`
+  oder Rechtsklick auf die `.inf`. Meist holt Windows Update die Treiber ohnehin selbst.
 - **Chip** aus dem Target-Namen: `ESP32P4_*` → `esp32p4`, `ESP32S31_*` → `esp32s31`,
   sonst `esp32s3`. **Immer** `merged-flash_<Target>.bin` an **0x0** (enthält Bootloader –
   beim P4 an 0x2000 –, Partitionstabelle und App), 921600 Baud, sonst esptool-Standards.

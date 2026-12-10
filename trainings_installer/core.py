@@ -10,7 +10,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-from . import cards, cleanup, document, firmware, manifest, own_update, repos, shortcuts, tools, winsys
+from . import (cards, cleanup, document, firmware, manifest, own_update, repos, shortcuts, tools,
+               usbtreiber, winsys)
 from .download import DownloadError
 from .paths import Paths
 from .report import Reporter, log
@@ -124,6 +125,7 @@ def install(rep: Reporter, paths: Paths | None = None) -> bool:
         else:
             rep.error("Projekt-Dokumentation übersprungen: Git fehlt")
 
+    guarded("USB-Treiber", usbtreiber.install, paths, rep)
     guarded("Workspace-Liste", shortcuts.write_workspace_list, paths, m, rep)
     guarded("Verknüpfungen", shortcuts.apply, paths, m, rep)
 

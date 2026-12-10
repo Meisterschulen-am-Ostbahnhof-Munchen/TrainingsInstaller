@@ -17,7 +17,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import ordner, repos, winsys
+from . import ordner, repos, usbtreiber, winsys
 from .paths import Paths
 from .repos import GitError, git
 from .report import Reporter
@@ -179,7 +179,8 @@ def uninstall(rep: Reporter, paths: Paths | None = None, remove_projects: bool |
     rep.step("Ordner löschen")
     now = [paths.firmware, paths.firmware.with_name("firmware.neu"), paths.downloads,
            paths.root / "installer.neu", paths.root / "installer.neu.tmp",
-           paths.root / "installer.alt", paths.root / "installer.tmp", *ordner.leftovers(paths.firmware)]
+           paths.root / "installer.alt", paths.root / "installer.tmp", *ordner.leftovers(paths.firmware),
+           usbtreiber.page_path(paths), paths.root / usbtreiber.MARKER]
     if m.get("task_cards"):
         now.append(paths.root / m["task_cards"]["target"])
     now += [p for p in paths.tools.iterdir() if p != paths.python] if paths.tools.is_dir() else []

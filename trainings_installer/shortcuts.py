@@ -10,7 +10,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import repos, winsys
+from . import repos, usbtreiber, winsys
 from .paths import Paths
 from .report import Reporter
 
@@ -67,6 +67,10 @@ def plan(paths: Paths, m: dict, rep: Reporter | None = None) -> list[Shortcut]:
     for proj in repos.own_projects(paths, m):
         out.append(Shortcut(f"4diac – {proj.name}", ide,
                             _ide_args(paths, str(proj / tpl["workspace"])), str(paths.ide)))
+    page = usbtreiber.page_path(paths)
+    if page.is_file():
+        out.append(Shortcut(usbtreiber.SHORTCUT, str(page), "", str(paths.root),
+                            description="Silabs CP210x und FTDI: Download-Links und Anleitung"))
     out.append(Shortcut(LOGIBUS_SHORTCUT, "explorer.exe", LOGIBUS_URL, str(paths.root),
                         description="Weboberfläche des logiBUS-Geräts im Browser"))
     out.append(Shortcut(
