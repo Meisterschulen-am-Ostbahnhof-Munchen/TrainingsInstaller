@@ -17,7 +17,7 @@ Installiert bzw. eingerichtet werden:
 |----------------|-----------------------------------------------|------------------|
 | Git for Windows (PortableGit) | Repos klonen, Übungsstände wechseln | **2.56.0.4** – festgedübelt (siehe 2.3) |
 | Python         | Hilfsskripte, Generatoren                     | **3.15.2** – festgedübelt (siehe 2.4) |
-| Eclipse 4diac IDE | Entwicklungsumgebung für IEC 61499         | **3.4.0 Milestone 2026-11-05_2214** – festgedübelt (siehe 2.1) |
+| Eclipse 4diac IDE | Entwicklungsumgebung für IEC 61499         | **3.4.0** (Release 2026-12-09) – festgedübelt (siehe 2.1) |
 | 4diac IDE Auto-Import-Plugin | Projekte im Workspace beim Start automatisch importieren | **1.0.0** – festgedübelt (siehe 2.5) |
 | 4diac FORTE    | Laufzeitumgebung (lokal zum Testen)           | **nein** – wird nicht installiert |
 | logiBUS-Firmware | ESP32-Firmware für alle 14 Board-Typen, passend zu den ELFs der Trainings-Repos (wird nur abgelegt, nicht geflasht) | **ein Build** aus einem Release von `4diac_training1` (welcher: `manifest.json`) – festgedübelt (siehe 2.7) |
@@ -93,24 +93,26 @@ Installiert bzw. eingerichtet werden:
 
 ### 2.1 Quelle der 4diac IDE
 
-Verwendet wird der **Milestone-Build 3.4.0 vom 2026-11-05 22:14**, bereitgestellt als
+Verwendet wird das **offizielle Release 4diac IDE 3.4.0** (Build `3.4.0.202612091402`,
+Eclipse 2026-12-09; vorher Milestone 3.4.0 vom 2026-11-05 22:14), unverändert gespiegelt als
 GitHub Release im Repo
-[`4diac-ide-release-history-milestone`](https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-milestone):
+[`4diac-ide-release-history-latest`](https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-latest)
+(Quelle: <https://download.eclipse.org/4diac/releases/3.4/4diac-ide/>):
 
-Release: <https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-milestone/releases/tag/4diac-ide_3.4.0_milestone_2026-11-05_2214>
+Release: <https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-latest/releases/tag/4diac-ide_3.4.0>
 
-| Plattform            | Datei                                                                    | Größe   |
-|----------------------|--------------------------------------------------------------------------|---------|
-| **Windows x64**      | `4diac-ide_3.4.0-win32.win32.x86_64_milestone_2026-11-05_2214.zip`       | 311 MB  |
-| Linux x64            | `4diac-ide_3.4.0-linux.gtk.x86_64_milestone_2026-11-05_2214.tar.gz`      | 311 MB  |
-| macOS Apple Silicon  | `4diac-ide_3.4.0-macosx.cocoa.aarch64_milestone_2026-11-05_2214.dmg`     | 307 MB  |
-| macOS Intel          | `4diac-ide_3.4.0-macosx.cocoa.x86_64_milestone_2026-11-05_2214.dmg`      | 308 MB  |
+| Plattform            | Datei                                             | Größe   |
+|----------------------|---------------------------------------------------|---------|
+| **Windows x64**      | `4diac-ide_3.4.0-win32.win32.x86_64.zip`          | 312 MB  |
+| Linux x64            | `4diac-ide_3.4.0-linux.gtk.x86_64.tar.gz`         | 312 MB  |
+| macOS Apple Silicon  | `4diac-ide_3.4.0-macosx.cocoa.aarch64.dmg`        | 308 MB  |
+| macOS Intel          | `4diac-ide_3.4.0-macosx.cocoa.x86_64.dmg`         | 309 MB  |
 
-(Für macOS gibt es zusätzlich `.tar.gz`-Varianten; Prüfsummen in `SHA256SUMS.txt` am Release.)
+(Prüfsummen in `SHA256SUMS.txt` am Release.)
 
 Windows-ZIP:
-- URL: <https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-milestone/releases/download/4diac-ide_3.4.0_milestone_2026-11-05_2214/4diac-ide_3.4.0-win32.win32.x86_64_milestone_2026-11-05_2214.zip>
-- SHA256: `e6f821ddeb60cb06258292c76a80a36eaf456d6f31f7c679d899ca00b56269c9`
+- URL: <https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-latest/releases/download/4diac-ide_3.4.0/4diac-ide_3.4.0-win32.win32.x86_64.zip>
+- SHA256: `16f512606be76914b9904236c5abd4fd3fbdc904276ab683f10601d8699d6df8`
 
 > **Die Version ist festgedübelt**, bis wir manuell eine andere festlegen.
 
@@ -135,7 +137,7 @@ Oberordner `4diac-ide\`) – kein Setup, keine Admin-Rechte nötig.
 
 Pro Channel gibt es ein eigenes Repo (`4diac-ide-release-history-milestone`, `-nightly`,
 `-rc`, `-latest`); befüllt werden sie vom Nightly-Download-Script. Der Installer nutzt
-nur `-milestone`.
+seit 3.4.0 (2026-12-10) `-latest` (offizielle Releases), vorher `-milestone`.
 
 - Tag-Schema: Dateiname ohne Plattform und Endung →
   `4diac-ide_<version>_<channel>_<YYYY-MM-DD>_<HHMM>`, offizielle Releases `4diac-ide_<version>`.
@@ -1077,9 +1079,9 @@ noch nicht installiert. Der Python-Hauptinstaller liest dieselbe Datei mit `json
     "sha256": "d6da9c33a32cf111e1d52b91392c83ea6a808545b646e0557f66cb6d9ee76785"
   },
   "fordiac_ide": {
-    "version": "3.4.0-milestone-2026-11-05_2214",
-    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-milestone/releases/download/4diac-ide_3.4.0_milestone_2026-11-05_2214/4diac-ide_3.4.0-win32.win32.x86_64_milestone_2026-11-05_2214.zip",
-    "sha256": "e6f821ddeb60cb06258292c76a80a36eaf456d6f31f7c679d899ca00b56269c9",
+    "version": "3.4.0",
+    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-ide-release-history-latest/releases/download/4diac-ide_3.4.0/4diac-ide_3.4.0-win32.win32.x86_64.zip",
+    "sha256": "16f512606be76914b9904236c5abd4fd3fbdc904276ab683f10601d8699d6df8",
     "delete_after_extract": ["4diac-ide/typelibrary"]
   },
   "fordiac_autoimport": {
