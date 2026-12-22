@@ -16,6 +16,7 @@ from .report import Reporter
 
 INSTALLER_SHORTCUT = "4diac Trainings-Installer"
 LOGIBUS_SHORTCUT = "logiBUS Gerät"
+PUTTY_SHORTCUT = "PuTTY"
 LOGIBUS_URL = "http://logibus.local/"   # Weboberfläche des Geräts (wie ota.DEFAULT_HOST)
 SL_ICON = "sl.ico"   # Zeichen der Meisterschulen am Ostbahnhof, Farben laut Gestaltungsrichtlinien
 
@@ -71,6 +72,9 @@ def plan(paths: Paths, m: dict, rep: Reporter | None = None) -> list[Shortcut]:
     if page.is_file():
         out.append(Shortcut(usbtreiber.SHORTCUT, str(page), "", str(paths.root),
                             description="Silabs CP210x und FTDI: Download-Links und Anleitung"))
+    if paths.putty_exe.is_file():
+        out.append(Shortcut(PUTTY_SHORTCUT, str(paths.putty_exe), "", str(paths.root),
+                            description="Terminal für serielle Schnittstelle (COM-Port) und SSH"))
     out.append(Shortcut(LOGIBUS_SHORTCUT, "explorer.exe", LOGIBUS_URL, str(paths.root),
                         description="Weboberfläche des logiBUS-Geräts im Browser"))
     out.append(Shortcut(

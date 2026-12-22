@@ -48,6 +48,8 @@ def validate(m: dict) -> list[str]:
             p.append(f"'{key}.version' fehlt")
     if "esptool" in m:   # optional (Firmware aufspielen, KONZEPT.md 2.10)
         p += _validate_esptool(m["esptool"])
+    if "putty" in m:   # optional (Terminal für COM-Port und SSH, KONZEPT.md 2.13)
+        p += _validate_putty(m["putty"])
     if "task_cards" in m:   # fehlt = in Ordnung; vorhanden (auch null) = vollständig
         p += _validate_cards(m["task_cards"])
     if "document_project" in m:
@@ -87,6 +89,27 @@ def _validate_esptool(e) -> list[str]:
     if isinstance(url, str) and not (url.startswith("https://github.com/espressif/esptool/releases/download/")
                                      and url.endswith("-windows-amd64.zip")):
         p.append("'esptool.url' muss das Windows-Release von espressif/esptool sein")
+    return p
+
+
+PUTTY_BASE = "https://the.earth.li/~sgtatham/putty/"
+
+
+def putty_url(version: str) -> str:
+    """Offizielle 64-Bit-putty.exe ohne Installation (fester Versionsordner, nicht latest)."""
+    return f"{PUTTY_BASE}{version}/w64/putty.exe"
+
+
+def _validate_putty(e) -> list[str]:
+    if not isinstance(e, dict):
+        return ["'putty' muss ein Objekt sein"]
+    p = [f"'putty.{f}' fehlt" for f in ("version", "url", "sha256")
+         if not isinstance(e.get(f), str) or not e[f]]
+    if isinstance(e.get("sha256"), str) and not SHA_RE.match(e["sha256"]):
+        p.append("'putty.sha256' ist keine SHA256 (64 Hex-Zeichen, klein)")
+    if isinstance(e.get("version"), str) and isinstance(e.get("url"), str) \
+            and e["url"] != putty_url(e["version"]):
+        p.append(f"'putty.url' muss {putty_url(e['version'])} sein")
     return p
 
 

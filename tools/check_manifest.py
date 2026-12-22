@@ -325,6 +325,20 @@ def main() -> int:
         except urllib.error.URLError as ex:
             fail(f"esptool: {e['url']} nicht erreichbar ({ex})")
 
+    if "putty" in m:
+        e = m["putty"]
+        print(f"11. PuTTY {e['version']} (Terminal)")
+        try:
+            if args.full:
+                sha, _ = sha256_url(e["url"])
+                (ok if sha == e["sha256"] else fail)(
+                    "PuTTY: SHA256" + ("" if sha == e["sha256"] else f" {sha[:12]}… ≠ Manifest"))
+            else:
+                with http(e["url"], method="HEAD"):
+                    ok("PuTTY: erreichbar (SHA256 nur mit --full)")
+        except urllib.error.URLError as ex:
+            fail(f"PuTTY: {e['url']} nicht erreichbar ({ex})")
+
     return report(errors)
 
 

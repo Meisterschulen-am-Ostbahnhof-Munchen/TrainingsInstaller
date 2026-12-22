@@ -58,6 +58,14 @@ class Paths:
         return self.root / "downloads"
 
     @property
+    def putty(self) -> Path:
+        return self.tools / "putty"
+
+    @property
+    def putty_exe(self) -> Path:
+        return self.putty / "putty.exe"
+
+    @property
     def logs(self) -> Path:
         return self.root / "logs"
 
