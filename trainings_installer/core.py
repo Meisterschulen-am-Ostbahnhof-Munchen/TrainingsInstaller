@@ -126,6 +126,8 @@ def install(rep: Reporter, paths: Paths | None = None) -> bool:
         else:
             rep.error("Projekt-Dokumentation übersprungen: Git fehlt")
 
+    if "putty" in m:
+        guarded("PuTTY", tools.install_putty, paths, m, rep)
     guarded("USB-Treiber", usbtreiber.install, paths, rep)
     guarded("Workspace-Liste", shortcuts.write_workspace_list, paths, m, rep)
     guarded("Verknüpfungen", shortcuts.apply, paths, m, rep)
@@ -163,6 +165,10 @@ def check(rep: Reporter, paths: Paths | None = None) -> bool:
         (rep.skip if have == want else rep.warn)(
             f"{key}: installiert {have or '–'}, Manifest {want}")
     longpaths.check(rep)
+    if "putty" in m:
+        have, want = tools.installed_version(paths.putty), m["putty"]["version"]
+        (rep.skip if have == want and paths.putty_exe.is_file() else rep.warn)(
+            f"putty: installiert {have or '–'}, Manifest {want}")
     for rel in m["fordiac_ide"].get("delete_after_extract", []):
         if (paths.tools / rel).exists():
             rep.error(f"{rel} existiert – muss gelöscht sein")

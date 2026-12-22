@@ -22,6 +22,7 @@ Installiert bzw. eingerichtet werden:
 | 4diac FORTE    | Laufzeitumgebung (lokal zum Testen)           | **nein** – wird nicht installiert |
 | logiBUS-Firmware | ESP32-Firmware für alle 14 Board-Typen, passend zu den ELFs der Trainings-Repos (wird nur abgelegt, nicht geflasht) | **ein Build** aus einem Release von `4diac_training1` (welcher: `manifest.json`) – festgedübelt (siehe 2.7) |
 | Trainings-Repos | `4diac_training1`, `4diac_training1_empty` und alle umgestellten Beispiel-Projekte (SlurryTanker, EasyExampleCounter, Modbus …; Liste in 3.2) | je Repo ein **Tag** – festgedübelt (siehe 3.2) |
+| PuTTY          | Terminal für die serielle Schnittstelle (COM-Port der Geräte) und SSH; einzelne `putty.exe`, keine Installation | **0.85** – festgedübelt (siehe 2.13) |
 | weitere …      | keine (kein VS Code, kein Wireshark, keine CAN-Treiber; ISO-Designer lädt jeder selbst, siehe 6) | **nein** |
 
 ## 2. Rahmenbedingungen
@@ -404,6 +405,7 @@ er das Symbol aus `4diac-ide.exe`. Der Installer legt dort an:
 | „4diac – Training 1“, „4diac – Slurry Tanker AX“ … (je Training und je `--new-project`) | 4diac IDE mit dem Workspace des Trainings (siehe unten) |
 | „logiBUS ELF-Verwaltung“ | grafische ELF-Verwaltung aus `4diac_training1` (siehe unten) |
 | „logiBUS Gerät“ | Weboberfläche des Geräts `http://logibus.local/` im Standard-Browser (`explorer.exe <URL>`) |
+| „PuTTY“ | `C:\ms\sl\tools\putty\putty.exe` – Terminal für COM-Port und SSH (2.13) |
 | „USB-Treiber herunterladen“ | `C:\ms\sl\USB-Treiber.html`: Download-Links Silabs CP210x / FTDI und Anleitung (2.10) |
 
 Zusätzlich **„4diac IDE“** (Desktop + Startmenü) ohne festen Workspace: Sie zeigt beim
@@ -1013,6 +1015,21 @@ enabled.“ Der Schalter ist systemweit (`HKLM\SYSTEM\CurrentControlSet\Control\
    fragt erneut. Sicher wirksam nach dem nächsten Neustart.
 
 `--check` meldet den Zustand; `--uninstall` lässt den Wert stehen (systemweit, harmlos).
+
+### 2.13 PuTTY (entschieden 2026-12-22)
+
+PuTTY kommt als **einzelne `putty.exe`** (offizielles 64-Bit-Binary, keine Installation, kein
+Admin) nach `C:\ms\sl\tools\putty\`; Verknüpfung „PuTTY“ im Desktop-Ordner „SL“ und im
+Startmenü. Zweck: serielle Konsole der Geräte (COM-Port) und SSH.
+
+- Manifest-Eintrag `putty` (optional): `version`, `url`, `sha256`. Die URL muss der feste
+  Versionsordner sein (`https://the.earth.li/~sgtatham/putty/<version>/w64/putty.exe`), nie
+  `latest`; die SHA256 steht in der offiziellen `sha256sums` des Release (`w64/putty.exe`,
+  nicht die „installer version“).
+- Wie alle Werkzeuge: Versionsdatei `.ms-sl-version`, „erst laden, dann tauschen“ über
+  `putty.neu` (2.11); `--check` meldet die Version, `--uninstall` löscht `tools\putty` mit.
+- PuTTY speichert Sitzungen in der Registry (`HKCU\Software\SimonTatham`); die bleiben beim
+  Deinstallieren stehen.
 
 ## 3. Architektur (Vorschlag)
 

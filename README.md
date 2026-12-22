@@ -27,6 +27,7 @@ auf den Desktop – die räumt der nächste Lauf weg):
 | „4diac IDE“ | 4diac IDE mit Workspace-Auswahl |
 | „4diac Projekte“ | Ordner mit allen Trainings |
 | „4diac Aufgabenkarten“ | Aufgabenkarten zu Training 1 als PDF zum Drucken |
+| „PuTTY“ | Terminal für serielle Schnittstelle (COM-Port) und SSH |
 | „logiBUS ELF-Verwaltung“ | ELF-Bibliotheken auf das Gerät bringen |
 | „4diac Trainings-Installer“ | der Installer selbst (liegt jetzt unter `C:\ms\sl\installer`) |
 

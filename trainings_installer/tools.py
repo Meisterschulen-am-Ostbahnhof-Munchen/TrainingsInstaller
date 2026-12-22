@@ -1,4 +1,4 @@
-"""Git, 4diac IDE und Auto-Import-Plugin installieren (KONZEPT.md 2.1, 2.3, 2.5, 2.6).
+"""Git, 4diac IDE, Auto-Import-Plugin und PuTTY installieren (KONZEPT.md 2.1, 2.3, 2.5, 2.6, 2.13).
 
 Immer „erst laden, dann tauschen“: neue Version nach <ordner>.neu entpacken und erst
 ersetzen, wenn alles geklappt hat. Bricht etwas ab, bleibt die alte Version nutzbar.
@@ -163,3 +163,21 @@ def install_plugin(paths: Paths, m: dict, rep: Reporter) -> None:
 def write_customization(paths: Paths) -> None:
     if paths.ide.is_dir():
         paths.ide_customization.write_text(CUSTOMIZATION_INI, encoding="ascii")
+
+
+# ---------------------------------------------------------------------- PuTTY (2.13)
+
+def install_putty(paths: Paths, m: dict, rep: Reporter) -> None:
+    """putty.exe nach tools/putty – eine einzelne .exe, keine Installation."""
+    e = m["putty"]
+    if installed_version(paths.putty) == e["version"] and paths.putty_exe.is_file():
+        rep.skip(f"PuTTY {e['version']}")
+        return
+    exe = _download(paths, e, rep)
+    neu = paths.tools / "putty.neu"
+    _rmtree(neu)
+    neu.mkdir(parents=True)
+    shutil.copyfile(exe, neu / "putty.exe")
+    (neu / VERSION_FILE).write_text(e["version"], encoding="ascii")
+    _swap(neu, paths.putty)
+    rep.done(f"PuTTY {e['version']} installiert")
