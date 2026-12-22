@@ -46,7 +46,8 @@ Installiert bzw. eingerichtet werden:
 - **Rechte:** **Der Installer muss ohne Administratorrechte laufen**, weil Lehrkräfte
   keine haben. Auch auf Schüler-Notebooks wird Admin bewusst nicht verwendet (keine
   UAC-Abfrage, ein einheitlicher Weg für alle Geräte). Alle Werkzeuge werden portabel
-  bzw. als Benutzer-Installation nach `C:\ms\sl` gelegt.
+  bzw. als Benutzer-Installation nach `C:\ms\sl` gelegt. **Einzige Ausnahme:** das
+  Einschalten langer Pfade (2.12) – nur bei Administratoren, eine einmalige UAC-Abfrage.
 - **Basisordner:** `C:\ms\sl` (fest vorgegeben). Ohne Admin lässt sich ein Ordner direkt
   unter `C:\` anlegen – **auf einem Lehrer-Notebook ohne Admin-Rechte getestet
   (2026-11-08): funktioniert.** Der Installer prüft trotzdem vorab, ob er in `C:\ms\sl`
@@ -996,6 +997,25 @@ Einzelkarten, Selbst-Update, Deinstallieren):**
    das darin etwas geöffnet hat, schließen und „Installieren / Reparieren“ erneut starten;
    der bisherige Stand bleibt“. Reste `<ziel>.alt*` räumt der nächste Lauf weg.
 
+### 2.12 Lange Pfade (entschieden 2026-12-13)
+
+**Anlass:** Der Python-Installationsmanager meldet „Windows is not configured to allow paths
+longer than 260 characters … Some packages may fail to install without long path support
+enabled.“ Der Schalter ist systemweit (`HKLM\SYSTEM\CurrentControlSet\Control\FileSystem`,
+`LongPathsEnabled` = 1, DWORD) und braucht Admin-Rechte.
+
+**Ablauf (`longpaths.py`, Schritt „Lange Pfade“ gleich zu Beginn von „Installieren / Reparieren“):**
+1. Schon eingeschaltet → nichts tun.
+2. Benutzer ist Administrator (Gruppe `S-1-5-32-544`, auch wenn UAC die Rechte gerade
+   filtert; typisch Schüler-Notebook) → **eine UAC-Abfrage** nur für `reg.exe add …`.
+   Läuft der Installer schon erhöht, wird der Wert direkt geschrieben.
+3. Kein Administrator (Lehrer-Notebook) → keine Abfrage, nur ein Hinweis mit dem Wert für
+   die IT.
+4. UAC abgelehnt oder Fehler → Hinweis, die Installation läuft weiter; der nächste Lauf
+   fragt erneut. Sicher wirksam nach dem nächsten Neustart.
+
+`--check` meldet den Zustand; `--uninstall` lässt den Wert stehen (systemweit, harmlos).
+
 ### 2.13 PuTTY (entschieden 2026-12-22)
 
 PuTTY kommt als **einzelne `putty.exe`** (offizielles 64-Bit-Binary, keine Installation, kein
@@ -1456,6 +1476,7 @@ Derzeit keine.
 
 - **Plattform:** Windows only (Schulvorgabe: macOS/Linux/ARM nicht zugelassen).
 - **Admin-Rechte:** ohne Admin; PATH über Benutzer-PATH (2.2).
+  Ausnahme: lange Pfade per einmaliger UAC-Abfrage, nur bei Administratoren (2026-12-13, 2.12).
 - **Versionen im Konzept:** nur Beispiele; verbindlich ist allein das `manifest.json` im
   Installer-Release (2026-11-26, siehe 3.2).
 - **Lehrer-Notebook:** dienstlich verwaltet, keine Admin-Rechte, Ordner unter `C:\`

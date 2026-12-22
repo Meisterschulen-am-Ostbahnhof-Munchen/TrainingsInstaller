@@ -15,7 +15,8 @@ Windows-Rechner, keine Administratorrechte nötig, Internet erforderlich.
    Sonst meldet sich beim Start Windows SmartScreen („Der Computer wurde durch Windows geschützt“).
 3. ZIP entpacken, im entpackten Ordner Doppelklick auf `install.cmd`.
 4. Im Fenster auf **„Installieren / Reparieren“** klicken. Das lädt rund 0,5 GB und dauert
-   ein paar Minuten.
+   ein paar Minuten. Hast du Administratorrechte und sind lange Pfade in Windows noch aus,
+   fragt Windows einmal „Möchten Sie zulassen …?“ – mit „Ja“ bestätigen.
 
 Danach liegen auf dem Desktop im Ordner **„SL“** (ältere Versionen legten sie einzeln
 auf den Desktop – die räumt der nächste Lauf weg):

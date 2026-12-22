@@ -10,8 +10,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-from . import (cards, cleanup, document, firmware, manifest, own_update, repos, shortcuts, tools,
-               usbtreiber, winsys)
+from . import (cards, cleanup, document, firmware, longpaths, manifest, own_update, repos,
+               shortcuts, tools, usbtreiber, winsys)
 from .download import DownloadError
 from .paths import Paths
 from .report import Reporter, log
@@ -87,6 +87,7 @@ def install(rep: Reporter, paths: Paths | None = None) -> bool:
             rep.error(f"{title}: {e}")
             return None
 
+    guarded("Lange Pfade", longpaths.ensure, rep)   # vorne: eine evtl. UAC-Abfrage gleich zu Beginn
     guarded("Git", tools.install_git, paths, m, rep)
     winsys.prepend_process_path(_tool_path_entries(paths))
 
@@ -163,6 +164,7 @@ def check(rep: Reporter, paths: Paths | None = None) -> bool:
         have, want = tools.installed_version(folder), m[key]["version"]
         (rep.skip if have == want else rep.warn)(
             f"{key}: installiert {have or '–'}, Manifest {want}")
+    longpaths.check(rep)
     if "putty" in m:
         have, want = tools.installed_version(paths.putty), m["putty"]["version"]
         (rep.skip if have == want and paths.putty_exe.is_file() else rep.warn)(
