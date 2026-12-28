@@ -64,13 +64,17 @@ def output_dir(paths: Paths) -> Path:
 
 # ------------------------------------------------------------------------ Installation
 
-def _packages_key(d: dict) -> str:
-    return "\n".join(sorted(p["sha256"] for p in d["packages"])) + "\n"
+def _packages_key(packages: list[dict]) -> str:
+    return "\n".join(sorted(p["sha256"] for p in packages)) + "\n"
+
+
+def packages_installed(paths: Paths, packages: list[dict], marker: str) -> bool:
+    f = paths.python / marker
+    return f.is_file() and f.read_text(encoding="ascii") == _packages_key(packages)
 
 
 def packages_ok(paths: Paths, m: dict) -> bool:
-    f = paths.python / PACKAGES_MARKER
-    return f.is_file() and f.read_text(encoding="ascii") == _packages_key(m["document_project"])
+    return packages_installed(paths, m["document_project"]["packages"], PACKAGES_MARKER)
 
 
 def repo_ok(paths: Paths, d: Path, ref: str) -> bool:
@@ -83,7 +87,7 @@ def repo_ok(paths: Paths, d: Path, ref: str) -> bool:
         return False
 
 
-def _repo(paths: Paths, e: dict, rep: Reporter) -> None:
+def install_repo(paths: Paths, e: dict, rep: Reporter) -> None:
     """Werkzeug-Repo auf den Tag bringen. Hier liegt keine Schülerarbeit – es wird hart gesetzt."""
     d = paths.tools / repo_name(e["url"])
     if repo_ok(paths, d, e["ref"]):
@@ -104,13 +108,14 @@ def _repo(paths: Paths, e: dict, rep: Reporter) -> None:
     rep.done(f"{d.name} ({e['ref']}) geklont")
 
 
-def _packages(paths: Paths, m: dict, rep: Reporter) -> None:
-    d = m["document_project"]
-    if packages_ok(paths, m):
-        rep.skip(f"Python-Pakete für die Dokumentation ({len(d['packages'])})")
+def install_packages(paths: Paths, packages: list[dict], marker: str, probe: str, label: str,
+                     rep: Reporter) -> None:
+    """Feste Wheels (SHA256) ohne Paket-Index in unser Python; marker merkt sich den Satz."""
+    if packages_installed(paths, packages, marker):
+        rep.skip(f"Python-Pakete für {label} ({len(packages)})")
         return
     files = []
-    for p in d["packages"]:
+    for p in packages:
         dest = paths.downloads / url_filename(p["url"])
         if fetch(p["url"], dest, p["sha256"], rep.progress):
             rep.info(f"{dest.name} geladen, SHA256 geprüft")
@@ -120,11 +125,11 @@ def _packages(paths: Paths, m: dict, rep: Reporter) -> None:
                     "--no-warn-script-location", "--force-reinstall", *files])
     if r.returncode != 0:
         raise DocumentError(f"pip install fehlgeschlagen: {(r.stderr or r.stdout).strip()[-500:]}")
-    r = winsys.run([py, "-c", IMPORT_PROBE])
+    r = winsys.run([py, "-c", probe])
     if r.returncode != 0:
         raise DocumentError(f"Funktionsprobe fehlgeschlagen: {(r.stderr or r.stdout).strip()[-500:]}")
-    (paths.python / PACKAGES_MARKER).write_text(_packages_key(d), encoding="ascii")
-    rep.done(f"Python-Pakete für die Dokumentation installiert ({len(files)})")
+    (paths.python / marker).write_text(_packages_key(packages), encoding="ascii")
+    rep.done(f"Python-Pakete für {label} installiert ({len(files)})")
 
 
 def vt_render_ok(paths: Paths, m: dict) -> bool:
@@ -168,9 +173,9 @@ def _vt_render(paths: Paths, m: dict, rep: Reporter) -> None:
 
 def install(paths: Paths, m: dict, rep: Reporter) -> None:
     d = m["document_project"]
-    _repo(paths, d["svg_tool"], rep)   # nur als Abhängigkeit von DocumentTheProject
-    _repo(paths, d, rep)
-    _packages(paths, m, rep)
+    install_repo(paths, d["svg_tool"], rep)   # nur als Abhängigkeit von DocumentTheProject
+    install_repo(paths, d, rep)
+    install_packages(paths, d["packages"], PACKAGES_MARKER, IMPORT_PROBE, "die Dokumentation", rep)
     _vt_render(paths, m, rep)
 
 
