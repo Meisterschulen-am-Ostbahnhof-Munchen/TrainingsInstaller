@@ -25,7 +25,8 @@ def unused_downloads(paths: Paths, m: dict) -> list[Path]:
     keep.add(f"firmware_{m['firmware']['sha256'][:12]}.json")
     if "putty" in m:
         keep.add(url_filename(m["putty"]["url"]))
-    keep |= {url_filename(p["url"]) for p in m.get("document_project", {}).get("packages", [])}
+    for key in ("document_project", "pool_maker"):
+        keep |= {url_filename(p["url"]) for p in m.get(key, {}).get("packages", [])}
     if not paths.downloads.is_dir():
         return []
     return sorted(f for f in paths.downloads.iterdir() if f.is_file() and f.name not in keep)

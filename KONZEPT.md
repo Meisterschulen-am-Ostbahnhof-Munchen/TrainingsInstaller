@@ -23,6 +23,7 @@ Installiert bzw. eingerichtet werden:
 | logiBUS-Firmware | ESP32-Firmware für alle 14 Board-Typen, passend zu den ELFs der Trainings-Repos (wird nur abgelegt, nicht geflasht) | **ein Build** aus einem Release von `4diac_training1` (welcher: `manifest.json`) – festgedübelt (siehe 2.7) |
 | Trainings-Repos | `4diac_training1`, `4diac_training1_empty` und alle umgestellten Beispiel-Projekte (SlurryTanker, EasyExampleCounter, Modbus …; Liste in 3.2) | je Repo ein **Tag** – festgedübelt (siehe 3.2) |
 | PuTTY          | Terminal für die serielle Schnittstelle (COM-Port der Geräte) und SSH; einzelne `putty.exe`, keine Installation | **0.85** – festgedübelt (siehe 2.13) |
+| Pool Maker     | ISOBUS Object Pools bauen, prüfen, bearbeiten | ein **Tag** – festgedübelt (siehe 2.14) |
 | weitere …      | keine (kein VS Code, kein Wireshark, keine CAN-Treiber; ISO-Designer lädt jeder selbst, siehe 6) | **nein** |
 
 ## 2. Rahmenbedingungen
@@ -405,6 +406,7 @@ er das Symbol aus `4diac-ide.exe`. Der Installer legt dort an:
 | „4diac – Training 1“, „4diac – Slurry Tanker AX“ … (je Training und je `--new-project`) | 4diac IDE mit dem Workspace des Trainings (siehe unten) |
 | „logiBUS ELF-Verwaltung“ | grafische ELF-Verwaltung aus `4diac_training1` (siehe unten) |
 | „logiBUS Gerät“ | Weboberfläche des Geräts `http://logibus.local/` im Standard-Browser (`explorer.exe <URL>`) |
+| „Pool Maker“ | `pythonw -m poolmaker.gui`, startet in `prj` (2.14) |
 | „PuTTY“ | `C:\ms\sl\tools\putty\putty.exe` – Terminal für COM-Port und SSH (2.13) |
 | „USB-Treiber herunterladen“ | `C:\ms\sl\USB-Treiber.html`: Download-Links Silabs CP210x / FTDI und Anleitung (2.10) |
 
@@ -1030,6 +1032,25 @@ Startmenü. Zweck: serielle Konsole der Geräte (COM-Port) und SSH.
   `putty.neu` (2.11); `--check` meldet die Version, `--uninstall` löscht `tools\putty` mit.
 - PuTTY speichert Sitzungen in der Registry (`HKCU\Software\SimonTatham`); die bleiben beim
   Deinstallieren stehen.
+
+### 2.14 Pool Maker (entschieden 2026-12-28)
+
+[Pool Maker](https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/pool-maker) baut, prüft und
+bearbeitet ISOBUS Object Pools (`.jvp` → `.iop`). Eigenes Projekt, reines Python mit PySide6.
+
+- Manifest-Eintrag `pool_maker` (optional): `url`, `ref` (Tag), `packages` (Wheels mit SHA256:
+  PySide6-Essentials, shiboken6, Pillow). Eigener Schlüssel, damit ältere Installer ihn beim
+  Selbst-Update ignorieren.
+- Repo nach `C:\ms\sl\tools\pool-maker`, Pakete in unser Python wie bei 2.9 (Merker
+  `.ms-sl-packages-pool-maker`). Pillow teilen sich beide: `manifest.py` lehnt zwei Fassungen
+  desselben Pakets ab. `PoolMaker.bat` wird nicht benutzt (eigene `.venv`, neueste Pakete).
+- Verknüpfung „Pool Maker“: `pythonw -m poolmaker.gui`, **Arbeitsverzeichnis `prj`**. Beim ersten
+  „Projekt öffnen“ zeigt Pool Maker das Arbeitsverzeichnis; der Programmordner wird beim
+  Aktualisieren hart zurückgesetzt, dort darf keine Schülerarbeit landen. Gefunden wird das
+  Programm über `Lib\site-packages\ms-sl-pool-maker.pth`.
+- Einstellungen liegen in der Registry (`HKCU\Software\Pool Maker`) und bleiben beim
+  Deinstallieren stehen.
+- Platz: Download rund 90 MB, installiert rund 0,2 GB.
 
 ## 3. Architektur (Vorschlag)
 

@@ -325,6 +325,29 @@ def main() -> int:
         except urllib.error.URLError as ex:
             fail(f"esptool: {e['url']} nicht erreichbar ({ex})")
 
+    if "pool_maker" in m:
+        e = m["pool_maker"]
+        print(f"12. Pool Maker {e['ref']}")
+        try:
+            if ls_remote_tag(e["url"], e["ref"]):
+                ok(f"pool-maker: Tag {e['ref']} vorhanden (öffentlich erreichbar)")
+            else:
+                fail(f"pool-maker: Tag {e['ref']} fehlt")
+        except (RuntimeError, subprocess.TimeoutExpired) as ex:
+            fail(f"pool-maker: nicht erreichbar ohne Login ({ex})")
+        for w in e["packages"]:
+            name = mf.url_filename(w["url"])
+            try:
+                if args.full:
+                    sha, _ = sha256_url(w["url"])
+                    (ok if sha == w["sha256"] else fail)(
+                        f"{name}: SHA256" + ("" if sha == w["sha256"] else f" {sha[:12]}… ≠ Manifest"))
+                else:
+                    with http(w["url"], method="HEAD"):
+                        ok(f"{name}: erreichbar (SHA256 nur mit --full)")
+            except urllib.error.URLError as ex:
+                fail(f"{name}: nicht erreichbar ({ex})")
+
     if "putty" in m:
         e = m["putty"]
         print(f"11. PuTTY {e['version']} (Terminal)")

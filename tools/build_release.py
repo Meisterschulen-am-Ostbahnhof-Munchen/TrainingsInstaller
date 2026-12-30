@@ -80,6 +80,7 @@ def notes(m: dict, version: str, sha: str) -> str:
           if "task_cards" in m else []),
         *([f"| Projekt-Dokumentation (DocumentTheProject) | {m['document_project']['ref']}, "
            f"SVG {m['document_project']['svg_tool']['ref']} |"] if "document_project" in m else []),
+        *([f"| Pool Maker | {m['pool_maker']['ref']} |"] if "pool_maker" in m else []),
         "",
         "### Trainings-Repos",
         "",

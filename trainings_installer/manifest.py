@@ -54,6 +54,9 @@ def validate(m: dict) -> list[str]:
         p += _validate_cards(m["task_cards"])
     if "document_project" in m:
         p += _validate_document(m["document_project"], (m.get("python") or {}).get("version", ""))
+    if "pool_maker" in m:   # optional (ISOBUS Object Pools, KONZEPT.md 2.14)
+        p += _validate_pool_maker(m["pool_maker"], (m.get("python") or {}).get("version", ""))
+        p += _package_conflicts(m)
     repos = m.get("repos")
     if not isinstance(repos, dict) or not repos:
         p.append("'repos' fehlt oder ist leer")
@@ -165,9 +168,57 @@ def wheel_fits(filename: str, python_version: str) -> bool:
     py, abi, plat = parts[-3:]
     mm = python_version.split(".")[:2]
     cp = "cp" + "".join(mm)
-    return (any(t in ("py3", cp) for t in py.split("."))
+    # abi3 läuft auf der genannten und jeder neueren Python-Version (cp310-abi3 → auch 3.15)
+    older = [t for t in py.split(".") if re.match(r"^cp3\d+$", t) and "abi3" in abi.split(".")
+             and int(t[3:]) <= int(mm[1])]
+    return ((older or any(t in ("py3", cp) for t in py.split(".")))
             and any(t in ("none", "abi3", cp) for t in abi.split("."))
             and any(t in ("any", "win_amd64") for t in plat.split(".")))
+
+
+def _validate_packages(key: str, pk, python_version: str) -> list[str]:
+    if not isinstance(pk, list) or not pk:
+        return [f"'{key}.packages' fehlt oder ist leer"]
+    p = []
+    for i, e in enumerate(pk):
+        url, sha = (e.get("url"), e.get("sha256")) if isinstance(e, dict) else (None, None)
+        if not isinstance(url, str) or not url.startswith("https://files.pythonhosted.org/"):
+            p.append(f"'{key}.packages[{i}].url' muss von files.pythonhosted.org sein")
+            continue
+        if not isinstance(sha, str) or not SHA_RE.match(sha):
+            p.append(f"'{key}.packages[{i}].sha256' ist keine SHA256")
+        if not wheel_fits(url_filename(url), python_version):
+            p.append(f"'{key}.packages[{i}]': {url_filename(url)} passt nicht zu "
+                     f"Python {python_version} (Windows x64)")
+    return p
+
+
+def _validate_pool_maker(e, python_version: str) -> list[str]:
+    if not isinstance(e, dict):
+        return ["'pool_maker' muss ein Objekt sein"]
+    p = []
+    if not isinstance(e.get("url"), str) or not re.match(r"^https://\S+\.git$", e["url"]):
+        p.append("'pool_maker.url' fehlt oder ist keine https://…git-URL")
+    if not isinstance(e.get("ref"), str) or not e["ref"]:
+        p.append("'pool_maker.ref' fehlt")
+    return p + _validate_packages("pool_maker", e.get("packages"), python_version)
+
+
+def _package_conflicts(m: dict) -> list[str]:
+    """Beide Paketlisten landen im selben Python: ein Paket darf nicht in zwei Fassungen vorkommen."""
+    seen: dict[str, str] = {}
+    p = []
+    for key in ("document_project", "pool_maker"):
+        section = m.get(key)
+        packages = section.get("packages") if isinstance(section, dict) else None
+        for e in packages if isinstance(packages, list) else []:
+            if not isinstance(e, dict) or not isinstance(e.get("url"), str):
+                continue
+            file = url_filename(e["url"])
+            name = file.split("-")[0].lower()
+            if seen.setdefault(name, file) != file:
+                p.append(f"Paket {name} in zwei Fassungen: {seen[name]} und {file}")
+    return p
 
 
 def _validate_document(d, python_version: str) -> list[str]:
@@ -184,18 +235,9 @@ def _validate_document(d, python_version: str) -> list[str]:
         if not isinstance(e.get("ref"), str) or not e["ref"]:
             p.append(f"'{key}.ref' fehlt")
     pk = d.get("packages")
+    p += _validate_packages("document_project", pk, python_version)
     if not isinstance(pk, list) or not pk:
-        return p + ["'document_project.packages' fehlt oder ist leer"]
-    for i, e in enumerate(pk):
-        url, sha = (e.get("url"), e.get("sha256")) if isinstance(e, dict) else (None, None)
-        if not isinstance(url, str) or not url.startswith("https://files.pythonhosted.org/"):
-            p.append(f"'document_project.packages[{i}].url' muss von files.pythonhosted.org sein")
-            continue
-        if not isinstance(sha, str) or not SHA_RE.match(sha):
-            p.append(f"'document_project.packages[{i}].sha256' ist keine SHA256")
-        if not wheel_fits(url_filename(url), python_version):
-            p.append(f"'document_project.packages[{i}]': {url_filename(url)} passt nicht zu "
-                     f"Python {python_version} (Windows x64)")
+        return p
     for key in VT_RENDER_KEYS:   # optional: Bilder der Bedienoberfläche
         if key not in d:
             continue

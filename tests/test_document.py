@@ -24,7 +24,9 @@ class WheelTest(unittest.TestCase):
         ok = manifest.wheel_fits
         self.assertTrue(ok("lxml-6.2.0-cp315-cp315-win_amd64.whl", "3.15.2"))
         self.assertTrue(ok("reportlab-5.1.2-py3-none-any.whl", "3.15.2"))
-        self.assertTrue(ok("x-1.0-cp312-abi3-win_amd64.whl", "3.15.2") is False)   # cp312 ≠ cp315
+        self.assertTrue(ok("x-1.0-cp312-abi3-win_amd64.whl", "3.15.2"))   # abi3: auch neuere Versionen
+        self.assertFalse(ok("x-1.0-cp316-abi3-win_amd64.whl", "3.15.2"))
+        self.assertFalse(ok("x-1.0-cp312-cp312-win_amd64.whl", "3.15.2"))
         self.assertFalse(ok("lxml-6.2.0-cp315-cp315-win_amd64.whl", "3.16.0"))
         self.assertFalse(ok("lxml-6.2.0-cp315-cp315-manylinux_2_28_x86_64.whl", "3.15.2"))
         self.assertFalse(ok("lxml-6.2.0.tar.gz", "3.15.2"))

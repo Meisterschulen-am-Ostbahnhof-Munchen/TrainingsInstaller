@@ -103,7 +103,7 @@ class App:
         self.text.configure(state="disabled")
         if not self.paths.ide_exe.is_file():   # noch nichts installiert
             self.write("done", "\nZum Installieren auf den grünen Knopf „Installieren / Reparieren“ "
-                               "klicken.\nDas lädt rund 0,5 GB und dauert ein paar Minuten.")
+                               "klicken.\nDas lädt rund 0,6 GB und dauert ein paar Minuten.")
         root.protocol("WM_DELETE_WINDOW", self.on_close)
         root.after(100, self.poll)
         root.after(250, self.tick)

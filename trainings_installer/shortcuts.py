@@ -10,7 +10,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import repos, usbtreiber, winsys
+from . import pool_maker, repos, usbtreiber, winsys
 from .paths import Paths
 from .report import Reporter
 
@@ -72,6 +72,11 @@ def plan(paths: Paths, m: dict, rep: Reporter | None = None) -> list[Shortcut]:
     if page.is_file():
         out.append(Shortcut(usbtreiber.SHORTCUT, str(page), "", str(paths.root),
                             description="Silabs CP210x und FTDI: Download-Links und Anleitung"))
+    if pool_maker.installed(paths, m):
+        out.append(Shortcut(pool_maker.SHORTCUT, str(paths.python / "pythonw.exe"),
+                            f"-m {pool_maker.MODULE}", str(paths.prj),
+                            icon=str(ico) if (ico := pool_maker.icon(paths, m)).is_file() else "",
+                            description="ISOBUS Object Pools bauen, prüfen und bearbeiten"))
     if paths.putty_exe.is_file():
         out.append(Shortcut(PUTTY_SHORTCUT, str(paths.putty_exe), "", str(paths.root),
                             description="Terminal für serielle Schnittstelle (COM-Port) und SSH"))

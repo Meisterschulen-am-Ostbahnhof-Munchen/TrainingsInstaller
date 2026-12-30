@@ -10,8 +10,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-from . import (cards, cleanup, document, firmware, longpaths, manifest, own_update, repos,
-               shortcuts, tools, usbtreiber, winsys)
+from . import (cards, cleanup, document, firmware, longpaths, manifest, own_update,
+               pool_maker, repos, shortcuts, tools, usbtreiber, winsys)
 from .download import DownloadError
 from .paths import Paths
 from .report import Reporter, log
@@ -126,6 +126,12 @@ def install(rep: Reporter, paths: Paths | None = None) -> bool:
         else:
             rep.error("Projekt-Dokumentation übersprungen: Git fehlt")
 
+    if "pool_maker" in m:
+        if paths.git_exe.is_file():
+            guarded("Pool Maker", pool_maker.install, paths, m, rep)
+        else:
+            rep.error("Pool Maker übersprungen: Git fehlt")
+
     if "putty" in m:
         guarded("PuTTY", tools.install_putty, paths, m, rep)
     guarded("USB-Treiber", usbtreiber.install, paths, rep)
@@ -204,6 +210,10 @@ def check(rep: Reporter, paths: Paths | None = None) -> bool:
         bad = document.ready(paths, m)
         (rep.warn if bad else rep.skip)(
             "Projekt-Dokumentation" + (f": fehlt bzw. veraltet: {', '.join(bad)}" if bad else ""))
+    if "pool_maker" in m and paths.git_exe.is_file():
+        bad = pool_maker.ready(paths, m)
+        (rep.warn if bad else rep.skip)(
+            "Pool Maker" + (f": fehlt bzw. veraltet: {', '.join(bad)}" if bad else ""))
     from .report import current_logfile
     todo = cleanup.plan(paths, m, keep_log=current_logfile())
     if todo:

@@ -11,7 +11,7 @@ So geht's
 1. ZIP entpacken (z. B. in „Downloads“).
 2. Doppelklick auf  install.cmd
 3. Im Fenster auf „Installieren / Reparieren“ klicken. Internet ist nötig,
-   die Downloads sind zusammen rund 0,5 GB.
+   die Downloads sind zusammen rund 0,6 GB.
 4. Danach liegen auf dem Desktop im Ordner „SL“:
      - „4diac Projekte“            (Ordner mit allen Trainings)
      - „4diac IDE“                 (IDE mit Workspace-Auswahl)

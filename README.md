@@ -14,7 +14,7 @@ Windows-Rechner, keine Administratorrechte nötig, Internet erforderlich.
 2. Rechtsklick auf die ZIP → Eigenschaften → „Zulassen“ anhaken → OK.
    Sonst meldet sich beim Start Windows SmartScreen („Der Computer wurde durch Windows geschützt“).
 3. ZIP entpacken, im entpackten Ordner Doppelklick auf `install.cmd`.
-4. Im Fenster auf **„Installieren / Reparieren“** klicken. Das lädt rund 0,5 GB und dauert
+4. Im Fenster auf **„Installieren / Reparieren“** klicken. Das lädt rund 0,6 GB und dauert
    ein paar Minuten. Hast du Administratorrechte und sind lange Pfade in Windows noch aus,
    fragt Windows einmal „Möchten Sie zulassen …?“ – mit „Ja“ bestätigen.
 
@@ -27,6 +27,7 @@ auf den Desktop – die räumt der nächste Lauf weg):
 | „4diac IDE“ | 4diac IDE mit Workspace-Auswahl |
 | „4diac Projekte“ | Ordner mit allen Trainings |
 | „4diac Aufgabenkarten“ | Aufgabenkarten zu Training 1 als PDF zum Drucken |
+| „Pool Maker“ | ISOBUS Object Pools bauen, prüfen und bearbeiten |
 | „PuTTY“ | Terminal für serielle Schnittstelle (COM-Port) und SSH |
 | „logiBUS ELF-Verwaltung“ | ELF-Bibliotheken auf das Gerät bringen |
 | „4diac Trainings-Installer“ | der Installer selbst (liegt jetzt unter `C:\ms\sl\installer`) |
