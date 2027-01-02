@@ -1050,6 +1050,9 @@ bearbeitet ISOBUS Object Pools (`.jvp` → `.iop`). Eigenes Projekt, reines Pyth
   Programm über `Lib\site-packages\ms-sl-pool-maker.pth`.
 - Einstellungen liegen in der Registry (`HKCU\Software\Pool Maker`) und bleiben beim
   Deinstallieren stehen.
+- Reparatur: Fehlen Dateien im Programmordner (auch bei 2.9), stellt „Installieren / Reparieren“
+  sie wieder her. Vor jedem pip-Lauf werden alle Paket-Merker entfernt und erst nach Erfolg
+  wieder geschrieben, weil sich die Sätze Pakete teilen.
 - Platz: Download rund 90 MB, installiert rund 0,2 GB.
 
 ## 3. Architektur (Vorschlag)
