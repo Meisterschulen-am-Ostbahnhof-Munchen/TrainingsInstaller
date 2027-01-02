@@ -61,10 +61,11 @@ class PoolMakerManifestTest(unittest.TestCase):
     def test_missing_python_version_is_reported(self):
         for version in (None, "", "3", "x.y", 3.15, 3):
             m = with_pool_maker()
-            m["python"]["version"] = version or ""
-            if version is None:
-                del m["python"]["version"]
-            self.assertTrue(manifest.validate(m))
+            m["python"]["version"] = version
+            self.assertTrue(manifest.validate(m), version)
+        m = with_pool_maker()
+        del m["python"]["version"]
+        self.assertTrue(manifest.validate(m))
 
 
 class PackageMarkerTest(unittest.TestCase):
@@ -99,7 +100,8 @@ class RepoOkTest(unittest.TestCase):
 
     def test_deleted_files(self):
         def git(paths, *args, cwd=None):
-            r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
+            r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org",
+                                "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args],
                                cwd=cwd, capture_output=True, text=True)
             if r.returncode:
                 raise document.repos.GitError(r.stderr)
