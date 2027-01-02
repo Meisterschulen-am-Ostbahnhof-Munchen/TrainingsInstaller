@@ -82,7 +82,8 @@ def repo_ok(paths: Paths, d: Path, ref: str) -> bool:
         return False
     try:
         return (repos.git(paths, "rev-parse", "HEAD", cwd=d)
-                == repos.git(paths, "rev-parse", f"refs/tags/{ref}^{{commit}}", cwd=d))
+                == repos.git(paths, "rev-parse", f"refs/tags/{ref}^{{commit}}", cwd=d)
+                and not repos.git(paths, "ls-files", "--deleted", cwd=d))   # gelöschte Dateien → reparieren
     except repos.GitError:
         return False
 
@@ -121,6 +122,12 @@ def install_packages(paths: Paths, packages: list[dict], marker: str, probe: str
             rep.info(f"{dest.name} geladen, SHA256 geprüft")
         files.append(str(dest))
     py = str(paths.python / "python.exe")
+    # Pakete wie Pillow teilen sich mehrere Sätze: bricht pip mittendrin ab, darf kein Merker
+    # mehr „installiert“ sagen. Nach Erfolg kommen die der anderen Sätze zurück.
+    others = {f: f.read_text(encoding="ascii") for f in paths.python.glob(".ms-sl-packages*")
+              if f.name != marker}
+    for f in (paths.python / marker, *others):
+        f.unlink(missing_ok=True)
     r = winsys.run([py, "-m", "pip", "install", "--no-index", "--no-deps", "--disable-pip-version-check",
                     "--no-warn-script-location", "--force-reinstall", *files])
     if r.returncode != 0:
@@ -128,6 +135,8 @@ def install_packages(paths: Paths, packages: list[dict], marker: str, probe: str
     r = winsys.run([py, "-c", probe])
     if r.returncode != 0:
         raise DocumentError(f"Funktionsprobe fehlgeschlagen: {(r.stderr or r.stdout).strip()[-500:]}")
+    for f, text in others.items():
+        f.write_text(text, encoding="ascii")
     (paths.python / marker).write_text(_packages_key(packages), encoding="ascii")
     rep.done(f"Python-Pakete für {label} installiert ({len(files)})")
 

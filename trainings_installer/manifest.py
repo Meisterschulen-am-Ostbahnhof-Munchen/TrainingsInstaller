@@ -167,6 +167,8 @@ def wheel_fits(filename: str, python_version: str) -> bool:
         return False
     py, abi, plat = parts[-3:]
     mm = python_version.split(".")[:2]
+    if len(mm) != 2 or not all(x.isdigit() for x in mm):
+        return False   # Version fehlt oder ist ungültig – das meldet validate() selbst
     cp = "cp" + "".join(mm)
     # abi3 läuft auf der genannten und jeder neueren Python-Version (cp310-abi3 → auch 3.15)
     older = [t for t in py.split(".") if re.match(r"^cp3\d+$", t) and "abi3" in abi.split(".")
@@ -215,7 +217,7 @@ def _package_conflicts(m: dict) -> list[str]:
             if not isinstance(e, dict) or not isinstance(e.get("url"), str):
                 continue
             file = url_filename(e["url"])
-            name = file.split("-")[0].lower()
+            name = re.sub(r"[-_.]+", "-", file.split("-")[0]).lower()   # wie pip (PEP 503)
             if seen.setdefault(name, file) != file:
                 p.append(f"Paket {name} in zwei Fassungen: {seen[name]} und {file}")
     return p

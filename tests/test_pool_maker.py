@@ -50,6 +50,45 @@ class PoolMakerManifestTest(unittest.TestCase):
         m["pool_maker"]["packages"][1]["url"] = PYPI + "pillow-12.0.0-cp315-cp315-win_amd64.whl"
         self.assertTrue(any("Paket pillow in zwei Fassungen" in p for p in manifest.validate(m)))
 
+    def test_shared_package_name_normalized(self):
+        m = with_pool_maker()
+        m["document_project"]["packages"].append({"url": PYPI + "demo.pkg-1.0-py3-none-any.whl", "sha256": "c" * 64})
+        m["pool_maker"]["packages"].append({"url": PYPI + "demo_pkg-2.0-py3-none-any.whl", "sha256": "d" * 64})
+        self.assertTrue(any("Paket demo-pkg in zwei Fassungen" in p for p in manifest.validate(m)))
+
+    def test_missing_python_version_is_reported(self):
+        for version in (None, "", "3", "x.y"):
+            m = with_pool_maker()
+            m["python"]["version"] = version or ""
+            if version is None:
+                del m["python"]["version"]
+            self.assertTrue(manifest.validate(m))
+
+
+class PackageMarkerTest(unittest.TestCase):
+    """Ein abgebrochenes pip darf keinen Merker stehen lassen (gemeinsames Pillow)."""
+
+    def run_install(self, returncode):
+        with tempfile.TemporaryDirectory() as d:
+            paths = Paths(Path(d))
+            paths.python.mkdir(parents=True)
+            other = paths.python / document.PACKAGES_MARKER
+            other.write_text("doku", encoding="ascii")
+            own = paths.python / pool_maker.PACKAGES_MARKER
+            r = mock.Mock(returncode=returncode, stdout="", stderr="kaputt")
+            with mock.patch.object(document, "fetch", return_value=False), \
+                    mock.patch("trainings_installer.winsys.run", return_value=r):
+                try:
+                    document.install_packages(paths, with_pool_maker()["pool_maker"]["packages"],
+                                              pool_maker.PACKAGES_MARKER, "", "x", Reporter())
+                except document.DocumentError:
+                    pass
+            return own.exists(), other.read_text(encoding="ascii") if other.exists() else None
+
+    def test_markers(self):
+        self.assertEqual(self.run_install(0), (True, "doku"))
+        self.assertEqual(self.run_install(1), (False, None))
+
 
 class PoolMakerInstallTest(unittest.TestCase):
     def setUp(self):
