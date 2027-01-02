@@ -166,7 +166,7 @@ def wheel_fits(filename: str, python_version: str) -> bool:
     if len(parts) not in (5, 6):
         return False
     py, abi, plat = parts[-3:]
-    mm = python_version.split(".")[:2]
+    mm = python_version.split(".")[:2] if isinstance(python_version, str) else []
     if len(mm) != 2 or not all(x.isdigit() for x in mm):
         return False   # Version fehlt oder ist ungültig – das meldet validate() selbst
     cp = "cp" + "".join(mm)
@@ -217,7 +217,7 @@ def _package_conflicts(m: dict) -> list[str]:
             if not isinstance(e, dict) or not isinstance(e.get("url"), str):
                 continue
             file = url_filename(e["url"])
-            name = re.sub(r"[-_.]+", "-", file.split("-")[0]).lower()   # wie pip (PEP 503)
+            name = re.sub(r"[-_.]+", "-", file.split("-")[0]).lower()   # wie pip (PEP 503), 2.14
             if seen.setdefault(name, file) != file:
                 p.append(f"Paket {name} in zwei Fassungen: {seen[name]} und {file}")
     return p

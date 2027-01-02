@@ -83,7 +83,9 @@ def repo_ok(paths: Paths, d: Path, ref: str) -> bool:
     try:
         return (repos.git(paths, "rev-parse", "HEAD", cwd=d)
                 == repos.git(paths, "rev-parse", f"refs/tags/{ref}^{{commit}}", cwd=d)
-                and not repos.git(paths, "ls-files", "--deleted", cwd=d))   # gelöschte Dateien → reparieren
+                # gelöschte Dateien, auch mit „git rm“ vorgemerkte → reparieren (KONZEPT.md 2.9)
+                and not repos.git(paths, "diff", "--name-only", "--no-renames", "--diff-filter=D",
+                                  "HEAD", cwd=d))
     except repos.GitError:
         return False
 
@@ -123,7 +125,7 @@ def install_packages(paths: Paths, packages: list[dict], marker: str, probe: str
         files.append(str(dest))
     py = str(paths.python / "python.exe")
     # Pakete wie Pillow teilen sich mehrere Sätze: bricht pip mittendrin ab, darf kein Merker
-    # mehr „installiert“ sagen. Nach Erfolg kommen die der anderen Sätze zurück.
+    # mehr „installiert“ sagen. Nach Erfolg kommen die der anderen Sätze zurück (2.14).
     others = {f: f.read_text(encoding="ascii") for f in paths.python.glob(".ms-sl-packages*")
               if f.name != marker}
     for f in (paths.python / marker, *others):

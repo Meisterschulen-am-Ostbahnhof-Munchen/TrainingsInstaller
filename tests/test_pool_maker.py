@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -57,12 +59,13 @@ class PoolMakerManifestTest(unittest.TestCase):
         self.assertTrue(any("Paket demo-pkg in zwei Fassungen" in p for p in manifest.validate(m)))
 
     def test_missing_python_version_is_reported(self):
-        for version in (None, "", "3", "x.y"):
+        for version in (None, "", "3", "x.y", 3.15, 3):
             m = with_pool_maker()
-            m["python"]["version"] = version or ""
-            if version is None:
-                del m["python"]["version"]
-            self.assertTrue(manifest.validate(m))
+            m["python"]["version"] = version
+            self.assertTrue(manifest.validate(m), version)
+        m = with_pool_maker()
+        del m["python"]["version"]
+        self.assertTrue(manifest.validate(m))
 
 
 class PackageMarkerTest(unittest.TestCase):
@@ -75,6 +78,7 @@ class PackageMarkerTest(unittest.TestCase):
             other = paths.python / document.PACKAGES_MARKER
             other.write_text("doku", encoding="ascii")
             own = paths.python / pool_maker.PACKAGES_MARKER
+            own.write_text("alter Satz", encoding="ascii")   # muss bei einem Abbruch verschwinden
             r = mock.Mock(returncode=returncode, stdout="", stderr="kaputt")
             with mock.patch.object(document, "fetch", return_value=False), \
                     mock.patch("trainings_installer.winsys.run", return_value=r):
@@ -88,6 +92,37 @@ class PackageMarkerTest(unittest.TestCase):
     def test_markers(self):
         self.assertEqual(self.run_install(0), (True, "doku"))
         self.assertEqual(self.run_install(1), (False, None))
+
+
+@unittest.skipUnless(shutil.which("git"), "git fehlt")
+class RepoOkTest(unittest.TestCase):
+    """Echtes Git: fehlende Programmdateien gelten nicht als installiert."""
+
+    def test_deleted_files(self):
+        def git(paths, *args, cwd=None):
+            r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org",
+                                "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args],
+                               cwd=cwd, capture_output=True, text=True)
+            if r.returncode:
+                raise document.repos.GitError(r.stderr)
+            return r.stdout.strip()
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(document.repos, "git", git):
+            d = Path(tmp)
+            git(None, "init", "-q", cwd=d)
+            (d / "gui.py").write_text("x")
+            git(None, "add", ".", cwd=d)
+            git(None, "commit", "-q", "-m", "x", cwd=d)
+            git(None, "tag", "v1", cwd=d)
+            self.assertTrue(document.repo_ok(None, d, "v1"))
+            (d / "gui.py").unlink()
+            self.assertFalse(document.repo_ok(None, d, "v1"))
+            git(None, "checkout", "--force", "--detach", "refs/tags/v1", cwd=d)
+            self.assertTrue(document.repo_ok(None, d, "v1"))
+            git(None, "rm", "-q", "gui.py", cwd=d)   # vorgemerkt
+            self.assertFalse(document.repo_ok(None, d, "v1"))
+            git(None, "checkout", "--force", "--detach", "refs/tags/v1", cwd=d)
+            self.assertTrue(document.repo_ok(None, d, "v1"))
 
 
 class PoolMakerInstallTest(unittest.TestCase):
