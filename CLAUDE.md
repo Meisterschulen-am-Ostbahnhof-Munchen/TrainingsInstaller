@@ -38,7 +38,7 @@ For a trial run without touching `C:\ms\sl`, set `MS_SL_ROOT` to a test folder (
 
 ## Tests
 
-Tests live in `tests/`, insert the repo root into `sys.path`, and mock network/subprocess/Windows calls; they run on `windows-latest` in CI. `test_basics.py` asserts the real `manifest.json` is valid and all repos share the training1 tag — so manifest edits are tested too.
+Tests live in `tests/`, insert the repo root into `sys.path`, and mock network, pip and Windows calls. Real `git` is allowed, but only in temporary folders with local repos (see `test_update.py`, `test_own_update.py`, `test_pool_maker.py`). They run on `windows-latest` in CI. `test_basics.py` asserts the real `manifest.json` is valid and all repos share the training1 tag — so manifest edits are tested too.
 
 ## Release
 
