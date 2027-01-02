@@ -25,9 +25,9 @@
     "target": "tools/4diac-ide/dropins"
   },
   "firmware": {
-    "build": "v0.27-alpha-b-339-gebb41025",
-    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_training1/releases/download/v0.29a/firmware.json",
-    "sha256": "7adb7ca3d8cd2fb783759643485d9cec1fc9ee1f387338c9de6249c03bde7d0d",
+    "build": "v0.27-alpha-b-344-g753d71f3",
+    "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_training1/releases/download/v0.29b/firmware.json",
+    "sha256": "b9c2a3268ccea43ab119660a8b49ead1a8e3b49b6a5f8df6394041cff58d27ad",
     "target": "firmware"
   },
   "esptool": {
@@ -42,7 +42,7 @@
   },
   "pool_maker": {
     "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/pool-maker.git",
-    "ref": "v0.1.0",
+    "ref": "v0.2.1",
     "packages": [
       {
         "url": "https://files.pythonhosted.org/packages/6f/f0/8db372b4730d9a847edd7c1007f23a468e5ee529a322a2e7d26fc788186f/pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
@@ -140,7 +140,7 @@
   "repos": {
     "4diac_training1": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_training1.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Training 1",
       "tool_shortcuts": [
@@ -153,62 +153,62 @@
     },
     "4diac_training1_empty": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_training1_empty.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Training 1 (leer)",
       "template_for_new_projects": true
     },
     "4diac-SlurryTanker_AX-sample": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-SlurryTanker_AX-sample.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Slurry Tanker AX"
     },
     "4diac-SlurryTanker-sample": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-SlurryTanker-sample.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Slurry Tanker"
     },
     "4diac-SlurryTanker-sample-Hutschienenmoped": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-SlurryTanker-sample-Hutschienenmoped.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Slurry Tanker Hutschienenmoped"
     },
     "4diac_EasyExampleCounter": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_EasyExampleCounter.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Easy Example Counter"
     },
     "4diac_modbus_tcp_sample": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_modbus_tcp_sample.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Modbus TCP"
     },
     "4diac_modbus_rtu_sample": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_modbus_rtu_sample.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Modbus RTU"
     },
     "4diac_empty1": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_empty1.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Empty 1"
     },
     "4diac-frequency-converter-sample-APIXON": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac-frequency-converter-sample-APIXON.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – FU-Demo (APIXON)"
     },
     "4diac_template": {
       "url": "https://github.com/Meisterschulen-am-Ostbahnhof-Munchen/4diac_template.git",
-      "ref": "v0.29a",
+      "ref": "v0.29b",
       "workspace": "Ventilsteuerung/4diacIDE-workspace",
       "shortcut": "4diac – Template"
     }
